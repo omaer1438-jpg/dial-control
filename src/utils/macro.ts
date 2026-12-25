@@ -60,12 +60,12 @@ export function formatTokenForDisplay(token: string): string {
 
 /** `label` is the add-step button; `short` heads the step in the list. */
 export const MACRO_STEP_KINDS: { kind: MacroStepKind; label: string; short: string }[] = [
-  { kind: "hotkey", label: "HOTKEY", short: "HOTKEY" },
-  { kind: "text", label: "TYPE TEXT", short: "TYPE" },
-  { kind: "wait", label: "WAIT", short: "WAIT" },
-  { kind: "launch", label: "OPEN APP / FILE / URL", short: "OPEN" },
-  { kind: "command", label: "SHELL COMMAND", short: "COMMAND" },
-  { kind: "media", label: "MEDIA KEY", short: "MEDIA" },
+  { kind: "hotkey", label: "اختصار", short: "اختصار" },
+  { kind: "text", label: "كتابة نص", short: "نص" },
+  { kind: "wait", label: "انتظار", short: "انتظار" },
+  { kind: "launch", label: "فتح برنامج / ملف / رابط", short: "فتح" },
+  { kind: "command", label: "أمر", short: "أمر" },
+  { kind: "media", label: "زر وسائط", short: "وسائط" },
 ];
 
 /** Longest wait the backend honours (actions::MAX_WAIT_MS). */

@@ -15,13 +15,18 @@
   color-scheme: dark;
 }
 
+/* Letter-spacing pulls Arabic letters apart, so the Arabic UI drops the tracking utilities. */
+html[lang="ar"] * {
+  letter-spacing: normal !important;
+}
+
 body {
   margin: 0;
   padding: 0;
   background: transparent;
   user-select: none;
   -webkit-user-select: none;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: 'Inter', 'Segoe UI', Tahoma, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -29,7 +34,8 @@ body {
 
 @layer components {
   .font-dot {
-    font-family: 'Doto', monospace;
+    /* Doto has no Arabic glyphs: Arabic text falls through to Segoe UI / Tahoma. */
+    font-family: 'Doto', 'Segoe UI', Tahoma, monospace;
     font-variation-settings: 'ROND' 0;
     font-weight: 800;
     letter-spacing: 0.01em;

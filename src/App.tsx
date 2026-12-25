@@ -67,7 +67,7 @@ export function App() {
 
       actions.push({
         id: "close_hud",
-        label: "CLOSE",
+        label: "إغلاق",
         icon: "close",
         type: "close" as const,
       });
@@ -143,9 +143,28 @@ export function App() {
 
   useEffect(() => {
     if (isTauri && !isAndroidApp()) {
-      invoke("set_reels_mode", { enabled: !!config.settings?.reels_mode }).catch(console.error);
+      invoke("set_reels_mode", {
+        enabled: !!config.settings?.reels_mode,
+        invert: !!config.settings?.reels_invert,
+      }).catch(console.error);
     }
-  }, [isTauri, config.settings?.reels_mode]);
+  }, [isTauri, config.settings?.reels_mode, config.settings?.reels_invert]);
+
+  // The tray toggle and "exit scroll" ask this window (the config owner) to save the new value.
+  useEffect(() => {
+    // Only the HUD window saves, so the settings window does not write the same change twice.
+    if (!isTauri || view !== "hud") return;
+    let unlisten: UnlistenFn | undefined;
+    listen<boolean>("reels:set", (event) => {
+      const cfg = stateRef.current.config;
+      handleSaveConfig({ ...cfg, settings: { ...cfg.settings, reels_mode: event.payload } });
+    }).then((unsub) => {
+      unlisten = unsub;
+    });
+    return () => {
+      if (unlisten) unlisten();
+    };
+  }, [isTauri, view]);
 
   // Keep references for event listener callbacks without stale closures
   const stateRef = useRef({

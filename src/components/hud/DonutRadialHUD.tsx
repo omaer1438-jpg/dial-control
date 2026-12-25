@@ -283,13 +283,13 @@ export const DonutRadialHUD: React.FC<DonutRadialHUDProps> = ({
                     animate={{ opacity: 1, y: 0 }}
                     className="font-dot text-sm text-white tracking-widest uppercase font-bold"
                   >
-                    ROTATE TO SCROLL
+                    لفّ للتمرير
                   </motion.div>
                   <span className="font-dot text-[9px] uppercase text-neutral-400 tracking-widest mt-1">
-                    CW: DOWN • CCW: UP
+                    مع الساعة: تحت • عكسها: فوق
                   </span>
                   <span className="font-dot text-[8px] uppercase text-neutral-500 tracking-wider mt-0.5">
-                    CLICK DIAL TO STOP
+                    اضغط الدايل للإيقاف
                   </span>
                 </div>
               ) : (
@@ -307,7 +307,7 @@ export const DonutRadialHUD: React.FC<DonutRadialHUDProps> = ({
                     {Math.round(gaugeValue)}%
                   </motion.div>
                   <span className="font-dot text-[11px] uppercase text-neutral-400 tracking-widest mt-1">
-                    {currentMode === "volume" ? "VOLUME" : "BRIGHTNESS"}
+                    {currentMode === "volume" ? "الصوت" : "السطوع"}
                   </span>
                 </div>
               )}

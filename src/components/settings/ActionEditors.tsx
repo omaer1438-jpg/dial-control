@@ -50,7 +50,7 @@ export const LaunchTargetPicker: React.FC<{ value: string; onChange: (target: st
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          placeholder="App, file, folder or https:// URL"
+          placeholder="برنامج، ملف، مجلد أو رابط https://"
           className={INPUT}
         />
         <button
@@ -59,7 +59,7 @@ export const LaunchTargetPicker: React.FC<{ value: string; onChange: (target: st
           className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-neutral-200 text-black font-dot text-[10px] font-bold tracking-wider uppercase cursor-pointer"
         >
           <AppWindow className="w-3.5 h-3.5" />
-          <span>{open ? "CLOSE" : "APPS"}</span>
+          <span>{open ? "إغلاق" : "البرامج"}</span>
         </button>
       </div>
       {chosen && <span className="font-dot text-[10px] text-neutral-500 tracking-wider uppercase">→ {chosen.name}</span>}
@@ -72,15 +72,15 @@ export const LaunchTargetPicker: React.FC<{ value: string; onChange: (target: st
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search installed apps"
+              placeholder="ابحث في البرامج"
               className="flex-1 bg-transparent text-xs text-white font-dot tracking-wider focus:outline-none"
             />
           </div>
           <div className="max-h-56 overflow-y-auto">
             {apps === null ? (
-              <div className="px-3 py-3 font-dot text-[10px] text-neutral-500 tracking-wider">SCANNING APPS…</div>
+              <div className="px-3 py-3 font-dot text-[10px] text-neutral-500 tracking-wider">جاري البحث عن البرامج…</div>
             ) : filtered.length === 0 ? (
-              <div className="px-3 py-3 font-dot text-[10px] text-neutral-500 tracking-wider">NO MATCHING APPS</div>
+              <div className="px-3 py-3 font-dot text-[10px] text-neutral-500 tracking-wider">ما فيه برامج مطابقة</div>
             ) : (
               filtered.map((a) => (
                 <button
@@ -121,9 +121,9 @@ const KeysField: React.FC<{
       <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-red-950/20 border border-red-500/40">
         <span className="w-2 h-2 rounded-full bg-red-500 animate-ping shrink-0" />
         <span className="font-dot text-[11px] text-red-300 tracking-widest uppercase">
-          {stagedCombo ? stagedCombo.toUpperCase() : "PRESS KEYS…"}
+          {stagedCombo ? stagedCombo.toUpperCase() : "اضغط الأزرار…"}
         </span>
-        <span className="ml-auto font-dot text-[9px] text-neutral-500 tracking-wider">ESC CANCEL</span>
+        <span className="ml-auto font-dot text-[9px] text-neutral-500 tracking-wider">Esc إلغاء</span>
       </div>
     );
   }
@@ -139,9 +139,9 @@ const KeysField: React.FC<{
         placeholder="Ctrl+Shift+P"
         className={`${INPUT} uppercase`}
       />
-      <button type="button" onClick={onRecord} className={`${SMALL_BTN} shrink-0 flex items-center gap-1`} title="Record keys">
+      <button type="button" onClick={onRecord} className={`${SMALL_BTN} shrink-0 flex items-center gap-1`} title="سجّل المفاتيح">
         <Keyboard className="w-3.5 h-3.5" />
-        REC
+        تسجيل
       </button>
     </div>
   );
@@ -172,7 +172,7 @@ const StepFields: React.FC<{
           value={step.text}
           onChange={(e) => onChange({ ...step, text: e.target.value })}
           rows={2}
-          placeholder="Text to type"
+          placeholder="النص"
           className={`${INPUT} resize-y`}
         />
       );
@@ -190,7 +190,7 @@ const StepFields: React.FC<{
             }
             className={`${INPUT} w-28`}
           />
-          <span className="font-dot text-[10px] text-neutral-500 tracking-wider">MILLISECONDS (MAX 10 000)</span>
+          <span className="font-dot text-[10px] text-neutral-500 tracking-wider">ملي ثانية (الحد 10000)</span>
         </div>
       );
     case "launch":
@@ -212,9 +212,9 @@ const StepFields: React.FC<{
           onChange={(e) => onChange({ ...step, action: e.target.value as "playpause" | "next" | "prev" })}
           className={`${INPUT} uppercase`}
         >
-          <option value="playpause">PLAY / PAUSE</option>
-          <option value="next">NEXT TRACK</option>
-          <option value="prev">PREVIOUS TRACK</option>
+          <option value="playpause">تشغيل / إيقاف</option>
+          <option value="next">المقطع التالي</option>
+          <option value="prev">المقطع السابق</option>
         </select>
       );
   }
@@ -237,10 +237,10 @@ export const MacroEditor: React.FC<{
 
   return (
     <div className="flex flex-col gap-2">
-      <label className={LABEL}>Macro Steps (run top to bottom)</label>
+      <label className={LABEL}>خطوات الماكرو (من فوق لتحت)</label>
       {steps.length === 0 && (
         <div className="px-3 py-3 rounded-lg border border-dashed border-white/15 font-dot text-[10px] text-neutral-500 tracking-wider">
-          NO STEPS YET. ADD ONE BELOW, E.G. OPEN APP → WAIT → HOTKEY → TYPE TEXT.
+          ما فيه خطوات. أضف وحدة تحت، مثلاً: فتح برنامج ← انتظار ← اختصار ← كتابة نص.
         </div>
       )}
       {steps.map((step, i) => {
@@ -260,7 +260,7 @@ export const MacroEditor: React.FC<{
                 <span className="font-dot text-[10px] text-neutral-500 tracking-wider">{kindLabel}</span>
                 <span className="block truncate font-dot text-xs text-white tracking-wider">{describeStep(step)}</span>
               </button>
-              <button type="button" disabled={i === 0} onClick={() => onChange(moveItem(steps, i, -1))} className={SMALL_BTN} title="Move up">
+              <button type="button" disabled={i === 0} onClick={() => onChange(moveItem(steps, i, -1))} className={SMALL_BTN} title="فوق">
                 <ArrowUp className="w-3 h-3" />
               </button>
               <button
@@ -268,7 +268,7 @@ export const MacroEditor: React.FC<{
                 disabled={i === steps.length - 1}
                 onClick={() => onChange(moveItem(steps, i, 1))}
                 className={SMALL_BTN}
-                title="Move down"
+                title="تحت"
               >
                 <ArrowDown className="w-3 h-3" />
               </button>
@@ -279,7 +279,7 @@ export const MacroEditor: React.FC<{
                   setExpanded(null);
                 }}
                 className={`${SMALL_BTN} hover:bg-red-500/20 hover:text-red-300`}
-                title="Delete step"
+                title="حذف الخطوة"
               >
                 <Trash2 className="w-3 h-3" />
               </button>
@@ -327,9 +327,9 @@ export const TestRunButton: React.FC<{ action: WheelAction }> = ({ action }) => 
       type="button"
       onClick={() => setCountdown(countdown > 0 ? 0 : 3)}
       className={`${SMALL_BTN} self-start`}
-      title="Runs the slice after 3 seconds; switch to the target window meanwhile"
+      title="تشتغل الشريحة بعد 3 ثواني، روح للنافذة المطلوبة خلالها"
     >
-      {countdown > 0 ? `RUNNING IN ${countdown}… (CLICK TO CANCEL)` : "TEST RUN (3S DELAY)"}
+      {countdown > 0 ? `يشتغل بعد ${countdown}… (اضغط للإلغاء)` : "تجربة (بعد 3 ثواني)"}
     </button>
   );
 };

@@ -9,8 +9,8 @@ use tauri::{image::Image, menu::MenuItem, AppHandle, Manager, Wry};
 
 pub const TRAY_ID: &str = "main_tray";
 pub const EXIT_MENU_ID: &str = "exit_scroll";
-pub const TOOLTIP_IDLE: &str = "Dial Control — Active";
-const TOOLTIP_SCROLL: &str = "Dial Control — Scroll mode (click the dial to exit)";
+pub const TOOLTIP_IDLE: &str = "Dial Control — شغّال";
+const TOOLTIP_SCROLL: &str = "Dial Control — وضع التمرير";
 
 /// Signal red, used for the scroll-mode tray icon.
 const SCROLL_TINT: [u8; 3] = [215, 25, 33];

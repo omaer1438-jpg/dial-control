@@ -11,102 +11,102 @@ export const DEFAULT_CONFIG: ProfilesConfig = {
   profiles: {
     default: {
       id: "default",
-      name: "System",
+      name: "النظام",
       icon: "sliders",
       match_patterns: ["*"],
       actions: [
-        { id: "media_playpause", label: "PLAY / PAUSE", icon: "playpause", type: "key", action: "playpause" },
-        { id: "brightness_mode", label: "BRIGHTNESS", icon: "brightness", type: "mode" },
-        { id: "volume_mode", label: "VOLUME", icon: "volume", type: "mode" },
-        { id: "scroll_mode", label: "SCROLL", icon: "scroll", type: "mode", action: "scroll" },
-        { id: "media_next", label: "NEXT TRACK", icon: "next", type: "key", action: "next" },
-        { id: "media_prev", label: "PREV TRACK", icon: "prev", type: "key", action: "prev" },
-        { id: "mute_toggle", label: "MUTE", icon: "mute", type: "mute" },
-        { id: "home_dial", label: "HOME", icon: "home", type: "home" },
-        { id: "close_hud", label: "CLOSE", icon: "close", type: "close" },
+        { id: "media_playpause", label: "تشغيل / إيقاف", icon: "playpause", type: "key", action: "playpause" },
+        { id: "brightness_mode", label: "السطوع", icon: "brightness", type: "mode" },
+        { id: "volume_mode", label: "الصوت", icon: "volume", type: "mode" },
+        { id: "scroll_mode", label: "تمرير", icon: "scroll", type: "mode", action: "scroll" },
+        { id: "media_next", label: "التالي", icon: "next", type: "key", action: "next" },
+        { id: "media_prev", label: "السابق", icon: "prev", type: "key", action: "prev" },
+        { id: "mute_toggle", label: "كتم", icon: "mute", type: "mute" },
+        { id: "home_dial", label: "الرئيسية", icon: "home", type: "home" },
+        { id: "close_hud", label: "إغلاق", icon: "close", type: "close" },
       ],
     },
     media_video: {
       id: "media_video",
-      name: "Media",
+      name: "الوسائط",
       icon: "video",
       match_patterns: ["*youtube*", "*netflix*", "*spotify*", "*vlc*", "*mpv*"],
       actions: [
-        { id: "media_playpause", label: "PLAY / PAUSE", icon: "playpause", type: "key", action: "playpause" },
-        { id: "seek_fwd", label: "SEEK +10S", icon: "next", type: "hotkey", keys: ["KEY_RIGHT"] },
-        { id: "seek_bwd", label: "SEEK -10S", icon: "prev", type: "hotkey", keys: ["KEY_LEFT"] },
-        { id: "fullscreen", label: "FULLSCREEN", icon: "monitor", type: "hotkey", keys: ["KEY_F"] },
-        { id: "video_mute", label: "MUTE", icon: "mute", type: "hotkey", keys: ["KEY_M"] },
-        { id: "volume_mode", label: "VOLUME", icon: "volume", type: "mode" },
-        { id: "home_dial", label: "HOME", icon: "home", type: "home" },
-        { id: "close_hud", label: "CLOSE", icon: "close", type: "close" },
+        { id: "media_playpause", label: "تشغيل / إيقاف", icon: "playpause", type: "key", action: "playpause" },
+        { id: "seek_fwd", label: "+10 ثواني", icon: "next", type: "hotkey", keys: ["KEY_RIGHT"] },
+        { id: "seek_bwd", label: "-10 ثواني", icon: "prev", type: "hotkey", keys: ["KEY_LEFT"] },
+        { id: "fullscreen", label: "ملء الشاشة", icon: "monitor", type: "hotkey", keys: ["KEY_F"] },
+        { id: "video_mute", label: "كتم", icon: "mute", type: "hotkey", keys: ["KEY_M"] },
+        { id: "volume_mode", label: "الصوت", icon: "volume", type: "mode" },
+        { id: "home_dial", label: "الرئيسية", icon: "home", type: "home" },
+        { id: "close_hud", label: "إغلاق", icon: "close", type: "close" },
       ],
     },
     code_editor: {
       id: "code_editor",
-      name: "Code",
+      name: "البرمجة",
       icon: "terminal",
       match_patterns: ["*code*", "*cursor*", "*zed*", "*sublime*", "*nvim*"],
       actions: [
-        { id: "scroll_mode", label: "SCROLL", icon: "scroll", type: "mode", action: "scroll" },
-        { id: "code_save", label: "SAVE ALL", icon: "save", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_S"], keys_mac: ["KEY_LEFTMETA", "KEY_S"] },
-        { id: "code_format", label: "FORMAT", icon: "format", type: "hotkey", keys: ["KEY_LEFTSHIFT", "KEY_LEFTALT", "KEY_F"], keys_mac: ["KEY_LEFTSHIFT", "KEY_LEFTALT", "KEY_F"] },
-        { id: "code_find", label: "FIND IN FILES", icon: "find", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_LEFTSHIFT", "KEY_F"], keys_mac: ["KEY_LEFTMETA", "KEY_LEFTSHIFT", "KEY_F"] },
-        { id: "code_comment", label: "COMMENT", icon: "comment", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_SLASH"], keys_mac: ["KEY_LEFTMETA", "KEY_SLASH"] },
-        { id: "code_terminal", label: "TERMINAL", icon: "terminal", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_GRAVE"], keys_mac: ["KEY_LEFTCTRL", "KEY_GRAVE"] },
-        { id: "code_git", label: "GIT DIFF", icon: "git", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_LEFTSHIFT", "KEY_G"], keys_mac: ["KEY_LEFTCTRL", "KEY_LEFTSHIFT", "KEY_G"] },
-        { id: "home_dial", label: "HOME", icon: "home", type: "home" },
-        { id: "close_hud", label: "CLOSE", icon: "close", type: "close" },
+        { id: "scroll_mode", label: "تمرير", icon: "scroll", type: "mode", action: "scroll" },
+        { id: "code_save", label: "حفظ الكل", icon: "save", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_S"], keys_mac: ["KEY_LEFTMETA", "KEY_S"] },
+        { id: "code_format", label: "تنسيق", icon: "format", type: "hotkey", keys: ["KEY_LEFTSHIFT", "KEY_LEFTALT", "KEY_F"], keys_mac: ["KEY_LEFTSHIFT", "KEY_LEFTALT", "KEY_F"] },
+        { id: "code_find", label: "بحث في الملفات", icon: "find", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_LEFTSHIFT", "KEY_F"], keys_mac: ["KEY_LEFTMETA", "KEY_LEFTSHIFT", "KEY_F"] },
+        { id: "code_comment", label: "تعليق", icon: "comment", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_SLASH"], keys_mac: ["KEY_LEFTMETA", "KEY_SLASH"] },
+        { id: "code_terminal", label: "الطرفية", icon: "terminal", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_GRAVE"], keys_mac: ["KEY_LEFTCTRL", "KEY_GRAVE"] },
+        { id: "code_git", label: "Git Diff", icon: "git", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_LEFTSHIFT", "KEY_G"], keys_mac: ["KEY_LEFTCTRL", "KEY_LEFTSHIFT", "KEY_G"] },
+        { id: "home_dial", label: "الرئيسية", icon: "home", type: "home" },
+        { id: "close_hud", label: "إغلاق", icon: "close", type: "close" },
       ],
     },
     file_manager: {
       id: "file_manager",
-      name: "Files",
+      name: "الملفات",
       icon: "folder",
       match_patterns: ["*nautilus*", "*dolphin*", "*thunar*", "*pcmanfm*", "*filee*", "*explorer*"],
       actions: [
-        { id: "scroll_mode", label: "SCROLL", icon: "scroll", type: "mode", action: "scroll" },
-        { id: "file_copy", label: "COPY", icon: "copy", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_C"], keys_mac: ["KEY_LEFTMETA", "KEY_C"] },
-        { id: "file_paste", label: "PASTE", icon: "paste", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_V"], keys_mac: ["KEY_LEFTMETA", "KEY_V"] },
-        { id: "file_trash", label: "DELETE", icon: "trash", type: "hotkey", keys: ["KEY_DELETE"], keys_mac: ["KEY_LEFTMETA", "KEY_BACKSPACE"] },
-        { id: "file_new_folder", label: "NEW FOLDER", icon: "new_folder", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_LEFTSHIFT", "KEY_N"], keys_mac: ["KEY_LEFTMETA", "KEY_LEFTSHIFT", "KEY_N"] },
-        { id: "file_rename", label: "RENAME", icon: "rename", type: "hotkey", keys: ["KEY_F2"], keys_mac: ["KEY_ENTER"] },
-        { id: "file_terminal", label: "TERMINAL", icon: "terminal", type: "command", cmd: "x-terminal-emulator || ptyxis || gnome-terminal || kgx || konsole || alacritty || kitty || xterm" },
-        { id: "home_dial", label: "HOME", icon: "home", type: "home" },
-        { id: "close_hud", label: "CLOSE", icon: "close", type: "close" },
+        { id: "scroll_mode", label: "تمرير", icon: "scroll", type: "mode", action: "scroll" },
+        { id: "file_copy", label: "نسخ", icon: "copy", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_C"], keys_mac: ["KEY_LEFTMETA", "KEY_C"] },
+        { id: "file_paste", label: "لصق", icon: "paste", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_V"], keys_mac: ["KEY_LEFTMETA", "KEY_V"] },
+        { id: "file_trash", label: "حذف", icon: "trash", type: "hotkey", keys: ["KEY_DELETE"], keys_mac: ["KEY_LEFTMETA", "KEY_BACKSPACE"] },
+        { id: "file_new_folder", label: "مجلد جديد", icon: "new_folder", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_LEFTSHIFT", "KEY_N"], keys_mac: ["KEY_LEFTMETA", "KEY_LEFTSHIFT", "KEY_N"] },
+        { id: "file_rename", label: "إعادة تسمية", icon: "rename", type: "hotkey", keys: ["KEY_F2"], keys_mac: ["KEY_ENTER"] },
+        { id: "file_terminal", label: "الطرفية", icon: "terminal", type: "command", cmd: "x-terminal-emulator || ptyxis || gnome-terminal || kgx || konsole || alacritty || kitty || xterm" },
+        { id: "home_dial", label: "الرئيسية", icon: "home", type: "home" },
+        { id: "close_hud", label: "إغلاق", icon: "close", type: "close" },
       ],
     },
     browser_nav: {
       id: "browser_nav",
-      name: "Browser",
+      name: "المتصفح",
       icon: "globe",
       match_patterns: ["*firefox*", "*chrome*", "*zen*", "*brave*", "*edge*"],
       actions: [
-        { id: "scroll_mode", label: "SCROLL", icon: "scroll", type: "mode", action: "scroll" },
-        { id: "nav_back", label: "BACK", icon: "back", type: "hotkey", keys: ["KEY_LEFTALT", "KEY_LEFT"], keys_mac: ["KEY_LEFTMETA", "KEY_LEFTBRACE"] },
-        { id: "nav_fwd", label: "FORWARD", icon: "forward", type: "hotkey", keys: ["KEY_LEFTALT", "KEY_RIGHT"], keys_mac: ["KEY_LEFTMETA", "KEY_RIGHTBRACE"] },
-        { id: "nav_reload", label: "RELOAD", icon: "reload", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_R"], keys_mac: ["KEY_LEFTMETA", "KEY_R"] },
-        { id: "nav_new_tab", label: "NEW TAB", icon: "new_tab", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_T"], keys_mac: ["KEY_LEFTMETA", "KEY_T"] },
-        { id: "nav_close_tab", label: "CLOSE TAB", icon: "close_tab", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_W"], keys_mac: ["KEY_LEFTMETA", "KEY_W"] },
-        { id: "nav_reopen_tab", label: "RESTORE TAB", icon: "reopen_tab", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_LEFTSHIFT", "KEY_T"], keys_mac: ["KEY_LEFTMETA", "KEY_LEFTSHIFT", "KEY_T"] },
-        { id: "home_dial", label: "HOME", icon: "home", type: "home" },
-        { id: "close_hud", label: "CLOSE", icon: "close", type: "close" },
+        { id: "scroll_mode", label: "تمرير", icon: "scroll", type: "mode", action: "scroll" },
+        { id: "nav_back", label: "رجوع", icon: "back", type: "hotkey", keys: ["KEY_LEFTALT", "KEY_LEFT"], keys_mac: ["KEY_LEFTMETA", "KEY_LEFTBRACE"] },
+        { id: "nav_fwd", label: "تقدم", icon: "forward", type: "hotkey", keys: ["KEY_LEFTALT", "KEY_RIGHT"], keys_mac: ["KEY_LEFTMETA", "KEY_RIGHTBRACE"] },
+        { id: "nav_reload", label: "تحديث", icon: "reload", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_R"], keys_mac: ["KEY_LEFTMETA", "KEY_R"] },
+        { id: "nav_new_tab", label: "تبويب جديد", icon: "new_tab", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_T"], keys_mac: ["KEY_LEFTMETA", "KEY_T"] },
+        { id: "nav_close_tab", label: "إغلاق التبويب", icon: "close_tab", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_W"], keys_mac: ["KEY_LEFTMETA", "KEY_W"] },
+        { id: "nav_reopen_tab", label: "استرجاع تبويب", icon: "reopen_tab", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_LEFTSHIFT", "KEY_T"], keys_mac: ["KEY_LEFTMETA", "KEY_LEFTSHIFT", "KEY_T"] },
+        { id: "home_dial", label: "الرئيسية", icon: "home", type: "home" },
+        { id: "close_hud", label: "إغلاق", icon: "close", type: "close" },
       ],
     },
     creative_design: {
       id: "creative_design",
-      name: "Design",
+      name: "التصميم",
       icon: "palette",
       match_patterns: ["*figma*", "*blender*", "*resolve*", "*photoshop*", "*inkscape*"],
       actions: [
-        { id: "draw_undo", label: "UNDO", icon: "undo", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_Z"], keys_mac: ["KEY_LEFTMETA", "KEY_Z"] },
-        { id: "draw_redo", label: "REDO", icon: "redo", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_Y"], keys_mac: ["KEY_LEFTMETA", "KEY_LEFTSHIFT", "KEY_Z"] },
-        { id: "draw_zoom_in", label: "ZOOM IN", icon: "zoom_in", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_EQUAL"], keys_mac: ["KEY_LEFTMETA", "KEY_EQUAL"] },
-        { id: "draw_zoom_out", label: "ZOOM OUT", icon: "zoom_out", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_MINUS"], keys_mac: ["KEY_LEFTMETA", "KEY_MINUS"] },
-        { id: "draw_hand", label: "PAN", icon: "pan", type: "hotkey", keys: ["KEY_H"] },
-        { id: "draw_select", label: "SELECT", icon: "select", type: "hotkey", keys: ["KEY_V"] },
-        { id: "home_dial", label: "HOME", icon: "home", type: "home" },
-        { id: "close_hud", label: "CLOSE", icon: "close", type: "close" },
+        { id: "draw_undo", label: "تراجع", icon: "undo", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_Z"], keys_mac: ["KEY_LEFTMETA", "KEY_Z"] },
+        { id: "draw_redo", label: "إعادة", icon: "redo", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_Y"], keys_mac: ["KEY_LEFTMETA", "KEY_LEFTSHIFT", "KEY_Z"] },
+        { id: "draw_zoom_in", label: "تكبير", icon: "zoom_in", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_EQUAL"], keys_mac: ["KEY_LEFTMETA", "KEY_EQUAL"] },
+        { id: "draw_zoom_out", label: "تصغير", icon: "zoom_out", type: "hotkey", keys: ["KEY_LEFTCTRL", "KEY_MINUS"], keys_mac: ["KEY_LEFTMETA", "KEY_MINUS"] },
+        { id: "draw_hand", label: "تحريك", icon: "pan", type: "hotkey", keys: ["KEY_H"] },
+        { id: "draw_select", label: "تحديد", icon: "select", type: "hotkey", keys: ["KEY_V"] },
+        { id: "home_dial", label: "الرئيسية", icon: "home", type: "home" },
+        { id: "close_hud", label: "إغلاق", icon: "close", type: "close" },
       ],
     },
   },
@@ -116,7 +116,7 @@ export const SYSTEM_ACTION_TEMPLATES: { action: WheelAction; sourceName: string 
   {
     action: {
       id: "scroll_mode",
-      label: "SCROLL",
+      label: "تمرير",
       icon: "scroll",
       type: "mode",
       action: "scroll",
@@ -126,7 +126,7 @@ export const SYSTEM_ACTION_TEMPLATES: { action: WheelAction; sourceName: string 
   {
     action: {
       id: "volume_mode",
-      label: "VOLUME",
+      label: "الصوت",
       icon: "volume",
       type: "mode",
       action: "volume",
@@ -136,7 +136,7 @@ export const SYSTEM_ACTION_TEMPLATES: { action: WheelAction; sourceName: string 
   {
     action: {
       id: "brightness_mode",
-      label: "BRIGHTNESS",
+      label: "السطوع",
       icon: "brightness",
       type: "mode",
       action: "brightness",
@@ -146,7 +146,7 @@ export const SYSTEM_ACTION_TEMPLATES: { action: WheelAction; sourceName: string 
   {
     action: {
       id: "media_playpause",
-      label: "PLAY / PAUSE",
+      label: "تشغيل / إيقاف",
       icon: "playpause",
       type: "key",
       action: "playpause",
@@ -156,7 +156,7 @@ export const SYSTEM_ACTION_TEMPLATES: { action: WheelAction; sourceName: string 
   {
     action: {
       id: "media_next",
-      label: "NEXT TRACK",
+      label: "التالي",
       icon: "next",
       type: "key",
       action: "next",
@@ -166,7 +166,7 @@ export const SYSTEM_ACTION_TEMPLATES: { action: WheelAction; sourceName: string 
   {
     action: {
       id: "media_prev",
-      label: "PREV TRACK",
+      label: "السابق",
       icon: "prev",
       type: "key",
       action: "prev",
@@ -176,7 +176,7 @@ export const SYSTEM_ACTION_TEMPLATES: { action: WheelAction; sourceName: string 
   {
     action: {
       id: "mute_toggle",
-      label: "MUTE",
+      label: "كتم",
       icon: "mute",
       type: "mute",
     },
@@ -202,7 +202,7 @@ export function sanitizeAndMigrateConfig(cfg: ProfilesConfig): ProfilesConfig {
     if (!hasScroll) {
       const scrollAction: WheelAction = {
         id: "scroll_mode",
-        label: "SCROLL",
+        label: "تمرير",
         icon: "scroll",
         type: "mode",
         action: "scroll",
@@ -231,7 +231,7 @@ export function sanitizeAndMigrateConfig(cfg: ProfilesConfig): ProfilesConfig {
     if (!hasScroll) {
       const scrollAction: WheelAction = {
         id: "scroll_mode",
-        label: "SCROLL",
+        label: "تمرير",
         icon: "scroll",
         type: "mode",
         action: "scroll",
@@ -254,7 +254,7 @@ export function sanitizeAndMigrateConfig(cfg: ProfilesConfig): ProfilesConfig {
     if (!hasScroll) {
       const scrollAction: WheelAction = {
         id: "scroll_mode",
-        label: "SCROLL",
+        label: "تمرير",
         icon: "scroll",
         type: "mode",
         action: "scroll",
@@ -277,7 +277,7 @@ export function sanitizeAndMigrateConfig(cfg: ProfilesConfig): ProfilesConfig {
     if (!hasScroll) {
       const scrollAction: WheelAction = {
         id: "scroll_mode",
-        label: "SCROLL",
+        label: "تمرير",
         icon: "scroll",
         type: "mode",
         action: "scroll",
@@ -309,7 +309,7 @@ export function sanitizeAndMigrateConfig(cfg: ProfilesConfig): ProfilesConfig {
     if (!prof.actions.some((a) => a.id === "home_dial" || a.type === "home")) {
       prof.actions.push({
         id: "home_dial",
-        label: "HOME",
+        label: "الرئيسية",
         icon: "home",
         type: "home",
       });
@@ -317,7 +317,7 @@ export function sanitizeAndMigrateConfig(cfg: ProfilesConfig): ProfilesConfig {
     if (!prof.actions.some((a) => a.id === "close_hud" || a.type === "close")) {
       prof.actions.push({
         id: "close_hud",
-        label: "CLOSE",
+        label: "إغلاق",
         icon: "close",
         type: "close",
       });

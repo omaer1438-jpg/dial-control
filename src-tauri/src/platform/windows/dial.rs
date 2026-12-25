@@ -330,7 +330,7 @@ unsafe extern "system" fn low_level_keyboard_proc(
 
                     if is_scroll_mode {
                         let scroll_delta = if crate::reels_active() {
-                            reels_scroll_delta(dir)
+                            reels_scroll_delta(dir, crate::REELS_INVERT.load(Ordering::SeqCst))
                         } else {
                             crate::platform::dial_logic::accelerated_scroll_delta(dir)
                         };
@@ -751,7 +751,7 @@ unsafe extern "system" fn callback_on_notify(
 
         if is_scroll_mode {
             let scroll_delta = if reels {
-                reels_scroll_delta(dir)
+                reels_scroll_delta(dir, crate::REELS_INVERT.load(Ordering::SeqCst))
             } else {
                 crate::platform::dial_logic::accelerated_scroll_delta(dir)
             };

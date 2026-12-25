@@ -5,6 +5,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
 ## [Unreleased]
 
 ### Added
+- Arabic interface (right-to-left) including the tray menu, notifications and the default wheels.
+- Reels mode: reverse-direction switch, and a tray check item to turn it on or off in one click (the HUD window saves the change).
 - Reels mode (Windows, *Dial & Shortcut* tab): with the wheel closed every dial turn scrolls one notch (up = next video, down = previous) for Shorts, Reels and TikTok, the volume snaps back after each detent so loudness never changes, click = play/pause and double press = wheel. The tray's *Exit Scroll Mode* pauses it until the setting is saved again.
 - Scroll mode accelerates when the dial is spun fast (1 to 5 wheel notches per tick by the gap between ticks; a slow turn or a direction change is one notch).
 

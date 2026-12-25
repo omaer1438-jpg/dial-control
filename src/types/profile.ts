@@ -61,6 +61,8 @@ export interface AppSettings {
   activation_shortcut?: string;
   /** Windows: with the wheel closed every dial turn scrolls one notch (Shorts / Reels feeds). */
   reels_mode?: boolean;
+  /** Reels mode: turning up goes to the previous video instead of the next. */
+  reels_invert?: boolean;
 }
 
 export interface ProfilesConfig {

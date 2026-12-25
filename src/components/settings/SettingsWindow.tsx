@@ -29,11 +29,36 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 
 /** Slice types that need desktop keystroke injection or a shell, which Android does not offer. */
+/** Arabic names of slice types for the slice list. */
+const TYPE_AR: Partial<Record<ActionType, string>> = {
+  mode: "وضع", hotkey: "اختصار", key: "زر وسائط", command: "أمر", launch: "فتح", text: "نص",
+  macro: "ماكرو", mute: "كتم", home: "الرئيسية", profile: "عجلة", close: "إغلاق", system: "الجوال",
+};
+
 const DESKTOP_ONLY_TYPES: ActionType[] = ["hotkey", "command", "text", "macro"];
 
 interface SettingsWindowProps {
   config: ProfilesConfig;
   onSaveConfig: (updated: ProfilesConfig) => void;
+}
+
+/** On/off switch in the monochrome style (red when on). */
+function Switch({ on, label, onToggle }: { on: boolean; label: string; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      onClick={onToggle}
+      dir="ltr"
+      className={`relative w-12 h-7 shrink-0 rounded-full border transition-colors cursor-pointer ${
+        on ? "bg-cmf-red border-cmf-red" : "bg-white/10 border-white/20"
+      }`}
+    >
+      <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all ${on ? "left-6" : "left-0.5"}`} />
+    </button>
+  );
 }
 
 export const SettingsWindow: React.FC<SettingsWindowProps> = ({
@@ -145,8 +170,8 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
     setCurrentConfig(updated);
     onSaveConfig(updated);
     invoke<string>("register_activation_shortcut", { shortcutStr: sc })
-      .then(() => setShortcutStatus(sc ? "RECORDED & ACTIVE" : "DISABLED"))
-      .catch(() => setShortcutStatus("ERROR"));
+      .then(() => setShortcutStatus(sc ? "تم التسجيل وشغّال" : "متوقف"))
+      .catch(() => setShortcutStatus("خطأ"));
     setTimeout(() => setShortcutStatus(null), 3000);
   };
 
@@ -633,7 +658,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
     }
 
     setShareMessage({
-      text: "Unrecognized format: file must contain a dial profile or configuration.",
+      text: "الملف غير معروف: لازم يحتوي عجلة أو إعدادات.",
       isError: true,
     });
   };
@@ -650,7 +675,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
         handleProcessImport(parsed);
       } catch (err) {
         setShareMessage({
-          text: "Failed to parse JSON file.",
+          text: "ما قدرت أقرأ ملف JSON.",
           isError: true,
         });
       }
@@ -711,10 +736,10 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
 
   const handleAddAction = () => {
     const newAction: WheelAction = onAndroid
-      ? { id: `custom_${Date.now()}`, label: "BACK", icon: "back", type: "system", action: "back" }
+      ? { id: `custom_${Date.now()}`, label: "رجوع", icon: "back", type: "system", action: "back" }
       : {
           id: `custom_${Date.now()}`,
-          label: "NEW SHORTCUT",
+          label: "اختصار جديد",
           icon: "disc",
           type: "hotkey",
           keys: ["KEY_LEFTCTRL", "KEY_S"],
@@ -768,17 +793,17 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
     // Default template actions if none selected
     if (imported.length === 0) {
       imported.push(
-        { id: `vol_${Date.now()}`, label: "VOLUME", icon: "volume", type: "mode", action: "volume" },
-        { id: `media_${Date.now()}`, label: "PLAY / PAUSE", icon: "playpause", type: "key", action: "playpause" }
+        { id: `vol_${Date.now()}`, label: "الصوت", icon: "volume", type: "mode", action: "volume" },
+        { id: `media_${Date.now()}`, label: "تشغيل / إيقاف", icon: "playpause", type: "key", action: "playpause" }
       );
     }
 
     // Ensure HOME and CLOSE are included
     if (!imported.some((a) => a.id === "home_dial" || a.type === "home")) {
-      imported.push({ id: "home_dial", label: "HOME", icon: "home", type: "home" });
+      imported.push({ id: "home_dial", label: "الرئيسية", icon: "home", type: "home" });
     }
     if (!imported.some((a) => a.id === "close_hud" || a.type === "close")) {
-      imported.push({ id: "close_hud", label: "CLOSE", icon: "close", type: "close" });
+      imported.push({ id: "close_hud", label: "إغلاق", icon: "close", type: "close" });
     }
 
     const newProfile: DialProfile = {
@@ -870,7 +895,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
             <div>
               <div className="font-dot text-sm text-white tracking-widest whitespace-nowrap">DIAL CONTROL</div>
               <div className="text-[10px] font-dot text-neutral-400 uppercase tracking-wider">
-                RADIAL CONTROLLER
+                تحكم بالدايل
               </div>
             </div>
           </div>
@@ -887,7 +912,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
               }`}
             >
               <Layers className="w-4 h-4 shrink-0" />
-              <span className="font-dot tracking-wider text-[11px] uppercase">PROFILES & DIALS</span>
+              <span className="font-dot tracking-wider text-[11px] uppercase">العجلات</span>
             </button>
 
             <button
@@ -900,7 +925,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
               }`}
             >
               <Palette className="w-4 h-4 shrink-0" />
-              <span className="font-dot tracking-wider text-[11px] uppercase">AESTHETICS</span>
+              <span className="font-dot tracking-wider text-[11px] uppercase">المظهر</span>
             </button>
 
             <button
@@ -913,7 +938,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
               }`}
             >
               <Keyboard className="w-4 h-4 shrink-0" />
-              <span className="font-dot tracking-wider text-[11px] uppercase">DIAL & SHORTCUT</span>
+              <span className="font-dot tracking-wider text-[11px] uppercase">الدايل والاختصار</span>
             </button>
           </div>
         </div>
@@ -921,7 +946,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
         {/* Bottom Save Action - Permanently pinned */}
         <div className="pt-4 border-t border-white/[0.08] mt-auto">
           <p className="mb-3 px-1 text-[9px] leading-snug text-neutral-500 font-dot uppercase tracking-wider">
-            Independent project. Not affiliated with, endorsed by or connected to Nothing Technology Limited.
+            مشروع مستقل، ما له علاقة بشركة Nothing Technology Limited ولا معتمد منها.
           </p>
           <button
             type="button"
@@ -931,10 +956,10 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
             {saveSuccess ? (
               <>
                 <Check className="w-4 h-4 text-black" />
-                <span>SYNCED</span>
+                <span>تم الحفظ</span>
               </>
             ) : (
-              <span>APPLY & SAVE</span>
+              <span>حفظ وتطبيق</span>
             )}
           </button>
         </div>
@@ -947,13 +972,13 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-2.5 h-2.5 rounded-full red-led mr-1 shrink-0" />
             <span className="font-dot text-xs text-neutral-400 uppercase tracking-widest shrink-0">
-              TELEMETRY //
+              الحالة //
             </span>
             <span className="font-dot text-xs tracking-widest uppercase text-white truncate">
               {activeTab === "profiles"
-                ? "WHEEL CONFIGURATION"
+                ? "إعداد العجلات"
                 : activeTab === "appearance"
-                ? "DIAL GEOMETRY"
+                ? "شكل العجلة"
                 : "DIAL & SHORTCUT"}
             </span>
           </div>
@@ -966,18 +991,18 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                 setIsShareModalOpen(true);
               }}
               className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-white font-dot text-[11px] tracking-wider uppercase transition-all cursor-pointer"
-              title="Import or Export dials and full configuration"
+              title="استيراد وتصدير العجلات والإعدادات"
             >
               <Share2 className="w-3.5 h-3.5 text-neutral-300" />
-              <span>SHARE & BACKUP</span>
+              <span>مشاركة ونسخ احتياطي</span>
             </button>
 
             <div className="flex items-center gap-2">
               <span className="font-dot text-[11px] text-neutral-400 tracking-wider whitespace-nowrap">
-                GLOBAL SHORTCUT:
+                الاختصار:
               </span>
               <span className="font-dot text-xs text-white px-2.5 py-1 rounded-md bg-white/[0.06] border border-white/10 tracking-widest whitespace-nowrap">
-                {shortcutText || "NONE"}
+                {shortcutText || "لا شيء"}
               </span>
             </div>
           </div>
@@ -993,10 +1018,10 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                 </div>
                 <div>
                   <div className="font-dot text-xs text-white tracking-widest">
-                    GLOBAL ACTIVATION SHORTCUT // {shortcutText || "NONE"}
+                    اختصار فتح العجلة // {shortcutText || "لا شيء"}
                   </div>
                   <div className="font-dot text-[10px] text-neutral-400 tracking-wider mt-0.5">
-                    No CMF Buds dial case? Open the radial HUD using this shortcut anywhere. The dial is 100% keyboard navigable (Arrow keys to cycle, Enter/Space to select, Esc to close).
+                    ما عندك السماعة؟ افتح العجلة بهذا الاختصار من أي مكان، وتقدر تتحكم فيها كاملة بالكيبورد (الأسهم للتنقل، Enter أو Space للاختيار، Esc للإغلاق).
                   </div>
                 </div>
               </div>
@@ -1009,7 +1034,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                   }}
                   className="px-3 py-1.5 rounded-lg bg-white/[0.08] hover:bg-white/15 text-white font-dot text-[10px] tracking-wider uppercase transition-all cursor-pointer"
                 >
-                  GOT IT
+                  تمام
                 </button>
               </div>
             </div>
@@ -1020,14 +1045,14 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
             <div className="w-64 shrink-0 border-r border-white/[0.08] p-4 flex flex-col gap-2 overflow-y-auto bg-[#0A0A0A]/40">
               <div className="flex items-center justify-between mb-2">
                 <div className="font-dot text-[10px] uppercase text-neutral-500 tracking-widest">
-                  DIALS ({Object.keys(currentConfig.profiles).length})
+                  العجلات ({Object.keys(currentConfig.profiles).length})
                 </div>
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
                     onClick={() => handleMoveProfile(-1)}
                     className="p-1 rounded bg-white/[0.06] hover:bg-white/10 text-neutral-300 transition-all cursor-pointer"
-                    title="Move selected dial up"
+                    title="طلّع العجلة"
                   >
                     <ArrowUp className="w-3.5 h-3.5" />
                   </button>
@@ -1035,7 +1060,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                     type="button"
                     onClick={() => handleMoveProfile(1)}
                     className="p-1 rounded bg-white/[0.06] hover:bg-white/10 text-neutral-300 transition-all cursor-pointer"
-                    title="Move selected dial down"
+                    title="نزّل العجلة"
                   >
                     <ArrowDown className="w-3.5 h-3.5" />
                   </button>
@@ -1043,10 +1068,10 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                     type="button"
                     onClick={() => setIsNewDialOpen(true)}
                     className="flex items-center gap-1 px-2 py-1 rounded bg-white/[0.08] hover:bg-white/15 text-white text-[10px] font-dot tracking-wider uppercase transition-all cursor-pointer"
-                    title="Add custom dial menu"
+                    title="إضافة عجلة مخصصة"
                   >
                     <Plus className="w-3 h-3" />
-                    <span>NEW</span>
+                    <span>جديد</span>
                   </button>
                 </div>
               </div>
@@ -1076,7 +1101,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                           {prof.name}
                         </div>
                         <div className="text-[10px] font-dot text-neutral-500 tracking-widest truncate">
-                          {prof.actions.length} SLICES
+                          {prof.actions.length} شرائح
                         </div>
                       </div>
                     </div>
@@ -1088,7 +1113,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                           handleDeleteProfile(id);
                         }}
                         className="opacity-0 group-hover:opacity-100 p-1.5 rounded hover:bg-red-500/20 text-neutral-500 hover:text-red-400 transition-all"
-                        title="Delete this custom dial"
+                        title="حذف هذي العجلة"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1102,41 +1127,41 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
             <div className="w-64 shrink-0 border-r border-white/[0.08] p-4 flex flex-col overflow-y-auto">
               <div className="flex items-center justify-between mb-3">
                 <div className="font-dot text-[10px] uppercase text-neutral-500 tracking-wide whitespace-nowrap">
-                  SLICES
+                  الشرائح
                 </div>
                 <div className="flex gap-1">
                   <button
                     onClick={() => handleMoveAction(-1)}
                     className="p-1.5 rounded bg-white/[0.06] hover:bg-white/10 text-neutral-300"
-                    title="Move slice earlier"
+                    title="قدّم الشريحة"
                   >
                     <ArrowUp className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => handleMoveAction(1)}
                     className="p-1.5 rounded bg-white/[0.06] hover:bg-white/10 text-neutral-300"
-                    title="Move slice later"
+                    title="أخّر الشريحة"
                   >
                     <ArrowDown className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={handleAddAction}
                     className="p-1.5 rounded bg-white/[0.06] hover:bg-white/10 text-white"
-                    title="Add new custom slice"
+                    title="إضافة شريحة"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => setIsImportActionOpen(true)}
                     className="p-1.5 rounded bg-white/[0.06] hover:bg-white/10 text-white"
-                    title="Import action from another dial"
+                    title="استيراد إجراء من عجلة ثانية"
                   >
                     <FolderInput className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={handleRemoveAction}
                     className="p-1.5 rounded bg-white/[0.06] hover:bg-white/10 text-red-400"
-                    title="Delete slice"
+                    title="حذف الشريحة"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -1162,7 +1187,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                         {act.label}
                       </div>
                       <div className="text-[10px] font-dot text-neutral-500 uppercase tracking-widest">
-                        {act.type}
+                        {TYPE_AR[act.type] ?? act.type}
                       </div>
                     </div>
                   </button>
@@ -1177,23 +1202,23 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                 <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10">
                   <div className="flex items-center justify-between mb-3 gap-2">
                     <div className="font-dot text-xs uppercase text-neutral-400 tracking-widest truncate">
-                      DIAL CONTEXT & TRIGGERS // {activeProfile.name.toUpperCase()}
+                      إعدادات العجلة // {activeProfile.name}
                     </div>
                     <button
                       type="button"
                       onClick={() => handleExportSingleDial(selectedProfileId)}
                       className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/10 border border-white/10 text-white text-[10px] font-dot tracking-wider uppercase transition-all cursor-pointer whitespace-nowrap shrink-0"
-                      title="Export this single dial as JSON"
+                      title="تصدير هذي العجلة كملف JSON"
                     >
                       <Download className="w-3 h-3 text-neutral-300" />
-                      <span>EXPORT DIAL</span>
+                      <span>تصدير العجلة</span>
                     </button>
                   </div>
 
                   <div className="flex flex-col gap-3">
                     <div>
                       <label className="font-dot text-[11px] text-neutral-400 mb-1 block uppercase tracking-wider">
-                        Dial Name
+                        اسم العجلة
                       </label>
                       <input
                         type="text"
@@ -1205,7 +1230,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
 
                     <div>
                       <label className="font-dot text-[11px] text-neutral-400 mb-1 block uppercase tracking-wider">
-                        Context App Patterns (Comma separated)
+                        البرامج اللي تفعّل هذي العجلة (افصل بفاصلة)
                       </label>
                       <input
                         type="text"
@@ -1226,13 +1251,13 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                 {selectedAction && (
                   <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col gap-4">
                     <div className="font-dot text-xs uppercase text-neutral-400 tracking-widest">
-                      SLICE INSPECTOR // {selectedActionIndex + 1} ({selectedAction.label})
+                      الشريحة // {selectedActionIndex + 1} ({selectedAction.label})
                     </div>
 
                     {/* Label */}
                     <div>
                       <label className="font-dot text-[11px] text-neutral-400 mb-1.5 block uppercase tracking-wider">
-                        Label
+                        الاسم
                       </label>
                       <input
                         type="text"
@@ -1245,7 +1270,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                     {/* Icon Selector */}
                     <div>
                       <label className="font-dot text-[11px] text-neutral-400 mb-1.5 block uppercase tracking-wider">
-                        Vector Icon
+                        الأيقونة
                       </label>
                       <div className="flex items-center gap-3">
                         <div className="p-2.5 rounded-lg bg-white/[0.08] border border-white/10 text-white">
@@ -1268,7 +1293,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                     {/* Action Type */}
                     <div>
                       <label className="font-dot text-[11px] text-neutral-400 mb-1.5 block uppercase tracking-wider">
-                        Action Type
+                        نوع الإجراء
                       </label>
                       <select
                         value={selectedAction.type}
@@ -1278,7 +1303,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                           if (newType === "mode") {
                             updates.action = "scroll";
                             updates.icon = "scroll";
-                            updates.label = "SCROLL";
+                            updates.label = "تمرير";
                           } else if (newType === "key") {
                             updates.action = "playpause";
                             updates.icon = "playpause";
@@ -1316,24 +1341,24 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                       >
                         {onAndroid ? (
                           <>
-                            <option value="system">PHONE ACTION (BACK / HOME / SCREENSHOT…)</option>
-                            <option value="launch">OPEN APP</option>
+                            <option value="system">أمر الجوال (رجوع / الرئيسية / لقطة شاشة…)</option>
+                            <option value="launch">فتح برنامج</option>
                           </>
                         ) : (
                           <>
-                            <option value="hotkey">HOTKEY KEYPRESS</option>
-                            <option value="launch">OPEN APP / FILE / URL</option>
-                            <option value="command">RUN SHELL COMMAND</option>
-                            <option value="text">TYPE TEXT / SNIPPET</option>
-                            <option value="macro">MACRO (MULTI-STEP SEQUENCE)</option>
+                            <option value="hotkey">اختصار كيبورد</option>
+                            <option value="launch">فتح برنامج / ملف / رابط</option>
+                            <option value="command">تشغيل أمر</option>
+                            <option value="text">كتابة نص</option>
+                            <option value="macro">ماكرو (خطوات متتالية)</option>
                           </>
                         )}
-                        <option value="mode">INTERACTIVE MODE (SCROLL / VOLUME / BRIGHTNESS)</option>
-                        <option value="key">MEDIA KEY (PLAY/NEXT/PREV)</option>
-                        <option value="mute">MUTE AUDIO TOGGLE</option>
-                        <option value="profile">DIAL LINK (SWITCH PROFILE)</option>
-                        <option value="home">HOME DIAL LAUNCHER</option>
-                        <option value="close">CLOSE / DISMISS HUD</option>
+                        <option value="mode">وضع تفاعلي (تمرير / صوت / سطوع)</option>
+                        <option value="key">زر وسائط (تشغيل / التالي / السابق)</option>
+                        <option value="mute">كتم الصوت</option>
+                        <option value="profile">رابط لعجلة ثانية</option>
+                        <option value="home">العجلة الرئيسية</option>
+                        <option value="close">إغلاق العجلة</option>
                       </select>
                     </div>
 
@@ -1341,7 +1366,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                     {selectedAction.type === "mode" && (
                       <div>
                         <label className="font-dot text-[11px] text-neutral-400 mb-1.5 block uppercase tracking-wider">
-                          Interactive Mode Target
+                          الوضع التفاعلي
                         </label>
                         <select
                           value={
@@ -1356,14 +1381,14 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                             handleUpdateAction({
                               action: val,
                               icon: val === "scroll" ? "scroll" : val === "brightness" ? "brightness" : "volume",
-                              label: val === "scroll" ? "SCROLL" : val === "brightness" ? "BRIGHTNESS" : "VOLUME",
+                              label: val === "scroll" ? "تمرير" : val === "brightness" ? "السطوع" : "الصوت",
                             });
                           }}
                           className="w-full px-3.5 py-2 rounded-lg bg-[#111111] border border-white/10 text-xs text-white focus:outline-none focus:border-white font-dot uppercase tracking-wider"
                         >
-                          <option value="scroll">SCROLL WHEEL EMULATION</option>
-                          <option value="volume">VOLUME GAUGE</option>
-                          <option value="brightness">BRIGHTNESS GAUGE</option>
+                          <option value="scroll">تمرير</option>
+                          <option value="volume">مؤشر الصوت</option>
+                          <option value="brightness">مؤشر السطوع</option>
                         </select>
                       </div>
                     )}
@@ -1372,7 +1397,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                     {selectedAction.type === "system" && (
                       <div>
                         <label className="font-dot text-[11px] text-neutral-400 mb-1.5 block uppercase tracking-wider">
-                          Phone Action
+                          أمر الجوال
                         </label>
                         <select
                           value={selectedAction.action || "back"}
@@ -1395,7 +1420,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                     {selectedAction.type === "key" && (
                       <div>
                         <label className="font-dot text-[11px] text-neutral-400 mb-1.5 block uppercase tracking-wider">
-                          Media Action
+                          أمر الوسائط
                         </label>
                         <select
                           value={selectedAction.action || "playpause"}
@@ -1404,17 +1429,17 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                             const icon = act === "next" ? "next" : act === "prev" ? "prev" : "playpause";
                             const label =
                               act === "next"
-                                ? "NEXT TRACK"
+                                ? "المقطع التالي"
                                 : act === "prev"
-                                ? "PREV TRACK"
-                                : "PLAY / PAUSE";
+                                ? "المقطع السابق"
+                                : "تشغيل / إيقاف";
                             handleUpdateAction({ action: act, icon, label });
                           }}
                           className="w-full px-3.5 py-2 rounded-lg bg-[#111111] border border-white/10 text-xs text-white focus:outline-none focus:border-white font-dot uppercase tracking-wider"
                         >
-                          <option value="playpause">PLAY / PAUSE</option>
-                          <option value="next">NEXT TRACK</option>
-                          <option value="prev">PREVIOUS TRACK</option>
+                          <option value="playpause">تشغيل / إيقاف</option>
+                          <option value="next">المقطع التالي</option>
+                          <option value="prev">المقطع السابق</option>
                         </select>
                       </div>
                     )}
@@ -1423,7 +1448,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                     {selectedAction.type === "profile" && (
                       <div>
                         <label className="font-dot text-[11px] text-neutral-400 mb-1.5 block uppercase tracking-wider">
-                          Target Profile / Dial
+                          العجلة المستهدفة
                         </label>
                         <select
                           value={selectedAction.action || "default"}
@@ -1450,14 +1475,14 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                     {selectedAction.type === "hotkey" && (
                       <div className="flex flex-col gap-2">
                         <label className="font-dot text-[11px] text-neutral-400 block uppercase tracking-wider">
-                          Key Combination
+                          تركيبة المفاتيح
                         </label>
                         {isRecordingSliceHotkey ? (
                           <div className="flex flex-col gap-2.5 p-3.5 rounded-xl bg-red-950/20 border border-red-500/40">
                             <div className="flex items-center gap-2">
                               <span className="w-2 h-2 rounded-full bg-red-500 animate-ping shrink-0" />
                               <span className="font-dot text-[11px] text-red-400 uppercase tracking-widest">
-                                RECORDING COMBINATION...
+                                جاري التسجيل...
                               </span>
                             </div>
                             <div className="flex items-center gap-2 flex-wrap min-h-[38px] p-2 rounded-lg bg-black/40 border border-white/5">
@@ -1475,20 +1500,20 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                                     <>
                                       <span className="text-neutral-500 font-dot text-xs">+</span>
                                       <div className="px-2 py-0.5 rounded border border-dashed border-white/20 text-neutral-400 font-dot text-[10px] tracking-wider animate-pulse">
-                                        PRESS KEY...
+                                        اضغط زر...
                                       </div>
                                     </>
                                   )}
                                 </>
                               ) : (
                                 <span className="text-neutral-500 font-dot text-[10px] tracking-wider">
-                                  Press modifier keys (Ctrl, Alt, Shift, Super) + key...
+                                  اضغط Ctrl أو Alt أو Shift أو Win + زر...
                                 </span>
                               )}
                             </div>
                             <div className="text-[10px] font-dot text-neutral-500 flex items-center justify-between">
-                              <span>Release to save</span>
-                              <span>ESC to cancel • Backspace to clear</span>
+                              <span>اترك للحفظ</span>
+                              <span>Esc للإلغاء • Backspace للمسح</span>
                             </div>
                           </div>
                         ) : (
@@ -1506,7 +1531,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                                   ))
                                 ) : (
                                   <span className="text-neutral-500 font-dot text-[11px] tracking-wider">
-                                    NO SHORTCUT SET
+                                    ما فيه اختصار
                                   </span>
                                 )}
                               </div>
@@ -1522,16 +1547,16 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-200 text-black font-dot text-[10px] font-bold tracking-wider uppercase transition-all cursor-pointer"
                                 >
                                   <Keyboard className="w-3.5 h-3.5 text-black" />
-                                  <span>RECORD</span>
+                                  <span>تسجيل</span>
                                 </button>
                                 {selectedAction.keys && selectedAction.keys.length > 0 && (
                                   <button
                                     type="button"
                                     onClick={() => handleUpdateAction({ keys: [] })}
                                     className="px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-red-500/20 hover:text-red-300 text-neutral-400 font-dot text-[10px] tracking-wider uppercase transition-all cursor-pointer"
-                                    title="Clear keystrokes"
+                                    title="مسح المفاتيح"
                                   >
-                                    CLEAR
+                                    مسح
                                   </button>
                                 )}
                               </div>
@@ -1539,7 +1564,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                             <div className="flex flex-col gap-1.5 pt-2 border-t border-white/5">
                               <div className="flex items-center justify-between">
                                 <label className="font-dot text-[10px] text-neutral-400 uppercase tracking-wider">
-                                  RAW TOKENS / DIRECT EDIT
+                                  تعديل يدوي
                                 </label>
                                 <span className="font-dot text-[9px] text-neutral-500 uppercase tracking-wider">
                                   e.g. KEY_LEFTALT, KEY_F4 or Alt+F4
@@ -1562,7 +1587,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                     {selectedAction.type === "command" && (
                       <div className="flex flex-col gap-2">
                         <label className="font-dot text-[11px] text-neutral-400 block uppercase tracking-wider">
-                          Shell Command
+                          الأمر
                         </label>
                         <input
                           type="text"
@@ -1572,7 +1597,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                           className="w-full px-3.5 py-2 rounded-lg bg-[#111111] border border-white/10 text-xs text-white font-dot focus:outline-none focus:border-white tracking-wider"
                         />
                         <span className="font-dot text-[9px] text-neutral-500 uppercase tracking-wider">
-                          Runs with sh -c on Linux / macOS and cmd /c on Windows, from your home folder
+                          يشتغل عن طريق cmd /c في ويندوز، من مجلد المستخدم
                         </span>
                         <TestRunButton action={selectedAction} />
                       </div>
@@ -1582,13 +1607,13 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                     {selectedAction.type === "launch" && (
                       <div className="flex flex-col gap-2">
                         <label className="font-dot text-[11px] text-neutral-400 block uppercase tracking-wider">
-                          Open
+                          فتح
                         </label>
                         <LaunchTargetPicker
                           value={selectedAction.target || ""}
                           onChange={(target, appName) =>
                             handleUpdateAction(
-                              appName && (!selectedAction.label || selectedAction.label === "NEW SHORTCUT")
+                              appName && (!selectedAction.label || selectedAction.label === "اختصار جديد")
                                 ? { target, label: appName.toUpperCase().slice(0, 14) }
                                 : { target }
                             )
@@ -1602,13 +1627,13 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                     {selectedAction.type === "text" && (
                       <div className="flex flex-col gap-2">
                         <label className="font-dot text-[11px] text-neutral-400 block uppercase tracking-wider">
-                          Text To Type
+                          النص اللي ينكتب
                         </label>
                         <textarea
                           value={selectedAction.text || ""}
                           onChange={(e) => handleUpdateAction({ text: e.target.value })}
                           rows={4}
-                          placeholder="Email signature, code snippet, canned reply..."
+                          placeholder="توقيع إيميل، كود، رد جاهز..."
                           className="w-full px-3.5 py-2 rounded-lg bg-[#111111] border border-white/10 text-xs text-white font-dot focus:outline-none focus:border-white tracking-wider resize-y"
                         />
                         <TestRunButton action={selectedAction} />
@@ -1646,13 +1671,13 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
         <div className={`flex-1 overflow-y-auto p-8 max-w-2xl flex flex-col gap-8 ${activeTab === "appearance" ? "" : "hidden"}`}>
           <div className="p-7 rounded-2xl bg-[#0A0A0A] border border-white/10 flex flex-col gap-4">
             <div className="font-dot text-xs uppercase text-neutral-400 tracking-widest">
-              ACCENT ILLUMINATION
+              لون التمييز
             </div>
             <div className="grid grid-cols-3 gap-3.5">
               {[
-                { id: "signal_red", name: "Signal Red", color: "#D71921" },
-                { id: "amber", name: "Amber", color: "#FF5500" },
-                { id: "stealth", name: "Pure Titanium", color: "#FFFFFF" },
+                { id: "signal_red", name: "أحمر", color: "#D71921" },
+                { id: "amber", name: "برتقالي", color: "#FF5500" },
+                { id: "stealth", name: "أبيض", color: "#FFFFFF" },
               ].map((th) => (
                 <button
                   key={th.id}
@@ -1676,7 +1701,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                     className="w-4 h-4 rounded-full shrink-0"
                     style={{ backgroundColor: th.color }}
                   />
-                  <span className="truncate">{th.name.toUpperCase()}</span>
+                  <span className="truncate">{th.name}</span>
                 </button>
               ))}
             </div>
@@ -1684,7 +1709,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
 
           <div className="p-7 rounded-2xl bg-[#0A0A0A] border border-white/10 flex flex-col gap-4">
             <div className="flex justify-between items-center font-dot text-xs text-neutral-400 uppercase tracking-wider">
-              <span>Outer Bezel Radius</span>
+              <span>حجم العجلة</span>
               <span className="font-dot text-white px-2.5 py-1 rounded-md bg-white/[0.06] border border-white/10 tracking-widest text-xs">
                 {currentConfig.settings.dial_radius} PX
               </span>
@@ -1709,7 +1734,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
 
           <div className="p-7 rounded-2xl bg-[#0A0A0A] border border-white/10 flex flex-col gap-4">
             <div className="flex justify-between items-center font-dot text-xs text-neutral-400 uppercase tracking-wider">
-              <span>Donut Ring Width</span>
+              <span>سماكة الحلقة</span>
               <span className="font-dot text-white px-2.5 py-1 rounded-md bg-white/[0.06] border border-white/10 tracking-widest text-xs">
                 {currentConfig.settings.donut_thickness} PX
               </span>
@@ -1735,8 +1760,8 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
           {/* Live Preview Card */}
           <div className="p-7 rounded-2xl bg-[#0A0A0A] border border-white/10 flex flex-col gap-4">
             <div className="flex items-center justify-between font-dot text-xs text-neutral-400 uppercase tracking-widest">
-              <span>LIVE DIAL PREVIEW</span>
-              <span className="text-[10px] text-neutral-500 font-dot tracking-wider">AESTHETIC SIMULATOR</span>
+              <span>معاينة العجلة</span>
+              <span className="text-[10px] text-neutral-500 font-dot tracking-wider">معاينة</span>
             </div>
             <div className="w-full h-80 rounded-xl bg-[#000000] border border-white/[0.06] flex items-center justify-center overflow-hidden relative">
               <DonutRadialHUD
@@ -1756,42 +1781,47 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
         {/* Tab 3: Hardware & Activation Shortcut */}
         <div className={`flex-1 overflow-y-auto p-8 max-w-2xl flex flex-col gap-8 ${activeTab === "shortcut" ? "" : "hidden"}`}>
           {/* Reels mode: turn = next / previous video without opening the wheel */}
-          <div className="p-7 rounded-2xl bg-[#0A0A0A] border border-white/10 flex items-center justify-between gap-6">
-            <div>
-              <div className="font-dot text-sm text-white uppercase tracking-widest">REELS MODE</div>
-              <div className="text-[11px] font-dot text-neutral-400 mt-2 uppercase tracking-wider leading-relaxed">
-                Turn the dial to move through Shorts, Reels and TikTok without opening the wheel: up = next video,
-                down = previous. Click = play / pause, double press = wheel. Volume stays where it was. Windows only.
+          <div className="p-7 rounded-2xl bg-[#0A0A0A] border border-white/10 flex flex-col gap-5">
+            <div className="flex items-center justify-between gap-6">
+              <div>
+                <div className="font-dot text-sm text-white">وضع الريلز</div>
+                <div className="text-[12px] text-neutral-400 mt-2 leading-relaxed">
+                  لفّ الدايل وتتنقل بين مقاطع Shorts و Reels و TikTok بدون ما تفتح العجلة: فوق = المقطع التالي، تحت =
+                  السابق. ضغطة = تشغيل / إيقاف، ضغطتين = العجلة. الصوت يبقى على حاله. تقدر تشغّله وتطفيه من أيقونة
+                  البرنامج جنب الساعة.
+                </div>
               </div>
-            </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={!!currentConfig.settings.reels_mode}
-              aria-label="Reels mode"
-              onClick={() =>
-                setCurrentConfig({
-                  ...currentConfig,
-                  settings: { ...currentConfig.settings, reels_mode: !currentConfig.settings.reels_mode },
-                })
-              }
-              className={`relative w-12 h-7 shrink-0 rounded-full border transition-colors cursor-pointer ${
-                currentConfig.settings.reels_mode ? "bg-cmf-red border-cmf-red" : "bg-white/10 border-white/20"
-              }`}
-            >
-              <span
-                className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all ${
-                  currentConfig.settings.reels_mode ? "left-6" : "left-0.5"
-                }`}
+              <Switch
+                label="وضع الريلز"
+                on={!!currentConfig.settings.reels_mode}
+                onToggle={() =>
+                  setCurrentConfig({
+                    ...currentConfig,
+                    settings: { ...currentConfig.settings, reels_mode: !currentConfig.settings.reels_mode },
+                  })
+                }
               />
-            </button>
+            </div>
+            <div className="flex items-center justify-between gap-6 pt-5 border-t border-white/[0.06]">
+              <div className="text-[12px] text-neutral-400">عكس الاتجاه (فوق = السابق، تحت = التالي)</div>
+              <Switch
+                label="عكس الاتجاه"
+                on={!!currentConfig.settings.reels_invert}
+                onToggle={() =>
+                  setCurrentConfig({
+                    ...currentConfig,
+                    settings: { ...currentConfig.settings, reels_invert: !currentConfig.settings.reels_invert },
+                  })
+                }
+              />
+            </div>
           </div>
 
           {/* Global Shortcut Card */}
           <div className="p-7 rounded-2xl bg-[#0A0A0A] border border-white/10 flex flex-col gap-6">
             <div>
               <div className="font-dot text-sm text-white uppercase tracking-widest flex items-center justify-between">
-                <span>GLOBAL ACTIVATION SHORTCUT</span>
+                <span>اختصار فتح العجلة</span>
                 {shortcutStatus && (
                   <span className="text-[11px] text-green-400 font-dot tracking-wider bg-green-500/10 px-2.5 py-0.5 rounded border border-green-500/30">
                     {shortcutStatus}
@@ -1799,7 +1829,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                 )}
               </div>
               <div className="text-[11px] font-dot text-neutral-400 mt-2 uppercase tracking-wider leading-relaxed">
-                Press this shortcut anywhere in your OS to trigger the radial HUD. The dial is also 100% keyboard navigable (Arrow keys cycle, Space / Enter selects, Esc closes).
+                اضغط هذا الاختصار من أي مكان في ويندوز عشان تفتح العجلة. وتقدر تتحكم فيها كاملة بالكيبورد (الأسهم للتنقل، Space أو Enter للاختيار، Esc للإغلاق).
               </div>
             </div>
 
@@ -1813,7 +1843,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                       <div className="absolute w-5 h-5 rounded-full bg-red-500/40 animate-ping" />
                     </div>
                     <span className="font-dot text-xs text-white tracking-widest uppercase font-bold">
-                      RECORDING... PRESS KEYS TOGETHER
+                      جاري التسجيل... اضغط الأزرار مع بعض
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
@@ -1829,7 +1859,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                         }}
                         className="px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-200 text-black font-dot text-[11px] tracking-wider uppercase font-bold cursor-pointer"
                       >
-                        SAVE
+                        حفظ
                       </button>
                     )}
                     <button
@@ -1842,7 +1872,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                       }}
                       className="text-neutral-400 hover:text-white text-[11px] font-dot uppercase tracking-wider px-2 py-1 rounded hover:bg-white/10 cursor-pointer"
                     >
-                      CANCEL (ESC)
+                      إلغاء (Esc)
                     </button>
                   </div>
                 </div>
@@ -1862,20 +1892,20 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                         <>
                           <span className="text-neutral-500 font-dot text-sm">+</span>
                           <div className="px-3 py-2 rounded-lg border border-dashed border-white/20 text-neutral-400 font-dot text-xs tracking-wider animate-pulse">
-                            PRESS ANY KEY...
+                            اضغط أي زر...
                           </div>
                         </>
                       )}
                     </>
                   ) : (
                     <span className="text-neutral-500 font-dot text-xs tracking-wider">
-                      Press and hold modifier keys (Super, Ctrl, Alt, Shift) + your desired key...
+                      اضغط مع الاستمرار Win أو Ctrl أو Alt أو Shift + الزر اللي تبيه...
                     </span>
                   )}
                 </div>
                 <div className="text-[10px] font-dot text-neutral-400 tracking-wider flex items-center justify-between">
-                  <span>Release keys to auto-save combination.</span>
-                  <span>ESC to cancel • Backspace to disable</span>
+                  <span>اترك الأزرار ويتحفظ تلقائياً.</span>
+                  <span>Esc للإلغاء • Backspace للتعطيل</span>
                 </div>
               </div>
             ) : (
@@ -1893,7 +1923,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                       ))
                     ) : (
                       <span className="text-neutral-500 font-dot text-xs tracking-wider">
-                        NO SHORTCUT CONFIGURED
+                        ما فيه اختصار
                       </span>
                     )}
                   </div>
@@ -1910,16 +1940,16 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                       className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-neutral-200 text-black font-dot text-xs tracking-wider uppercase transition-all font-bold cursor-pointer"
                     >
                       <Keyboard className="w-4 h-4 text-black" />
-                      <span>RECORD SHORTCUT</span>
+                      <span>سجّل اختصار</span>
                     </button>
                     {shortcutText && (
                       <button
                         type="button"
                         onClick={() => handleSaveShortcut("")}
                         className="px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-red-500/20 hover:text-red-300 text-neutral-400 font-dot text-xs tracking-wider uppercase transition-all cursor-pointer"
-                        title="Remove shortcut"
+                        title="حذف الاختصار"
                       >
-                        CLEAR
+                        مسح
                       </button>
                     )}
                   </div>
@@ -1927,7 +1957,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
 
                 <div className="w-full flex items-center gap-3 pt-3 border-t border-white/5">
                   <span className="font-dot text-[11px] text-neutral-400 uppercase tracking-wider whitespace-nowrap">
-                    EDIT DIRECTLY:
+                    تعديل مباشر:
                   </span>
                   <input
                     type="text"
@@ -1943,7 +1973,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
             {/* Quick Presets */}
             <div className="pt-2">
               <div className="font-dot text-[11px] text-neutral-500 uppercase tracking-widest mb-3">
-                QUICK PRESETS:
+                اختيارات سريعة:
               </div>
               <div className="flex flex-wrap gap-2.5">
                 {[
@@ -1978,7 +2008,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
           <div className="w-full max-w-lg bg-[#0A0A0A] border border-white/20 rounded-2xl p-6 flex flex-col gap-5">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div className="font-dot text-sm text-white tracking-widest uppercase">
-                CREATE CUSTOM DIAL MENU
+                إنشاء عجلة مخصصة
               </div>
               <button
                 onClick={() => setIsNewDialOpen(false)}
@@ -1991,20 +2021,20 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
             <div className="flex flex-col gap-4">
               <div>
                 <label className="font-dot text-[11px] text-neutral-400 mb-1.5 block uppercase tracking-wider">
-                  Dial Name
+                  اسم العجلة
                 </label>
                 <input
                   type="text"
                   value={newDialName}
                   onChange={(e) => setNewDialName(e.target.value)}
-                  placeholder="e.g. Discord, Blender, Spotify"
+                  placeholder="مثال: Discord, Blender, Spotify"
                   className="w-full px-3.5 py-2.5 rounded-lg bg-[#111111] border border-white/10 text-xs text-white font-dot tracking-wider focus:outline-none focus:border-white uppercase"
                 />
               </div>
 
               <div>
                 <label className="font-dot text-[11px] text-neutral-400 mb-1.5 block uppercase tracking-wider">
-                  Icon
+                  الأيقونة
                 </label>
                 <div className="flex items-center gap-3">
                   <div className="p-2.5 rounded-lg bg-white/[0.08] border border-white/10 text-white">
@@ -2026,7 +2056,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
 
               <div>
                 <label className="font-dot text-[11px] text-neutral-400 mb-1.5 block uppercase tracking-wider">
-                  Context Window Patterns (Comma separated)
+                  عناوين النوافذ اللي تفعّلها (افصل بفاصلة)
                 </label>
                 <input
                   type="text"
@@ -2040,7 +2070,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
               {/* Import Slices from other dials */}
               <div>
                 <label className="font-dot text-[11px] text-neutral-400 mb-2 block uppercase tracking-wider">
-                  Import Slices From Other Dials (Optional)
+                  استورد شرائح من عجلات ثانية (اختياري)
                 </label>
                 <div className="max-h-40 overflow-y-auto rounded-lg bg-[#111111] border border-white/10 p-2 flex flex-col gap-1.5">
                   {allExistingActions.map(({ action: act, sourceName }) => {
@@ -2085,13 +2115,13 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                 onClick={() => setIsNewDialOpen(false)}
                 className="px-4 py-2 rounded-lg bg-white/[0.08] hover:bg-white/15 text-white font-dot text-xs uppercase tracking-wider"
               >
-                CANCEL
+                إلغاء
               </button>
               <button
                 onClick={handleCreateNewDial}
                 className="px-5 py-2 rounded-lg bg-white text-black font-dot text-xs font-bold uppercase tracking-widest hover:bg-neutral-200 transition-all"
               >
-                CREATE DIAL
+                إنشاء العجلة
               </button>
             </div>
           </div>
@@ -2104,7 +2134,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
           <div className="w-full max-w-md bg-[#0A0A0A] border border-white/20 rounded-2xl p-6 flex flex-col gap-4">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div className="font-dot text-sm text-white tracking-widest uppercase">
-                ADD SLICE FROM ANOTHER DIAL
+                أضف شريحة من عجلة ثانية
               </div>
               <button
                 onClick={() => setIsImportActionOpen(false)}
@@ -2142,7 +2172,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                       {act.label}
                     </div>
                     <div className="font-dot text-[10px] text-neutral-500 uppercase tracking-widest">
-                      {act.type} • {sourceName}
+                      {TYPE_AR[act.type] ?? act.type} • {sourceName}
                     </div>
                   </div>
                 </button>
@@ -2154,7 +2184,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                 onClick={() => setIsImportActionOpen(false)}
                 className="px-4 py-2 rounded-lg bg-white/[0.08] hover:bg-white/15 text-white font-dot text-xs uppercase tracking-wider"
               >
-                CLOSE
+                إغلاق
               </button>
             </div>
           </div>
@@ -2169,7 +2199,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
               <div className="flex items-center gap-2.5">
                 <Share2 className="w-4 h-4 text-white" />
                 <span className="font-dot text-sm text-white tracking-widest uppercase">
-                  SHARE & BACKUP // IMPORT & EXPORT
+                  مشاركة ونسخ احتياطي // استيراد وتصدير
                 </span>
               </div>
               <button
@@ -2207,10 +2237,10 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="font-dot text-xs text-white uppercase tracking-wider">
-                      EXPORT SINGLE DIAL
+                      تصدير عجلة واحدة
                     </div>
                     <div className="text-[10px] font-dot text-neutral-400 mt-0.5 tracking-wider">
-                      Share this specific dial profile with friends or the community.
+                      شارك هذي العجلة مع ربعك أو مع الناس.
                     </div>
                   </div>
                   <FileDown className="w-5 h-5 text-neutral-400" />
@@ -2224,7 +2254,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                   >
                     {getOrderedProfileIds(currentConfig).map((id) => (
                       <option key={id} value={id}>
-                        {currentConfig.profiles[id]?.name.toUpperCase() || id.toUpperCase()} ({currentConfig.profiles[id]?.actions.length || 0} SLICES)
+                        {currentConfig.profiles[id]?.name.toUpperCase() || id.toUpperCase()} ({currentConfig.profiles[id]?.actions.length || 0} شرائح)
                       </option>
                     ))}
                   </select>
@@ -2241,7 +2271,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                     className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/[0.08] hover:bg-white/15 text-white font-dot text-xs tracking-wider uppercase transition-all cursor-pointer font-bold whitespace-nowrap"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>DOWNLOAD</span>
+                    <span>تنزيل</span>
                   </button>
                 </div>
               </div>
@@ -2250,7 +2280,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
               <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-4">
                 <div>
                   <div className="font-dot text-xs text-white uppercase tracking-wider">
-                    EXPORT ENTIRE BACKUP
+                    تصدير نسخة احتياطية كاملة
                   </div>
                   <div className="text-[10px] font-dot text-neutral-400 mt-0.5 tracking-wider">
                     Full backup of all {Object.keys(currentConfig.profiles).length} dials, wheel ordering, aesthetics, and shortcuts.
@@ -2261,14 +2291,14 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                   onClick={() => {
                     handleExportAll();
                     setShareMessage({
-                      text: "Full setup exported successfully!",
+                      text: "تم تصدير الإعدادات كاملة!",
                       isError: false,
                     });
                   }}
                   className="flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-white/[0.08] hover:bg-white/15 text-white font-dot text-xs tracking-wider uppercase transition-all cursor-pointer font-bold whitespace-nowrap shrink-0"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  <span>EXPORT ALL</span>
+                  <span>تصدير الكل</span>
                 </button>
               </div>
 
@@ -2277,10 +2307,10 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="font-dot text-xs text-white uppercase tracking-wider">
-                      IMPORT FROM JSON
+                      استيراد من ملف JSON
                     </div>
                     <div className="text-[10px] font-dot text-neutral-400 mt-0.5 tracking-wider">
-                      Auto-detects either a single shared dial or a full configuration file.
+                      يتعرف تلقائياً على ملف عجلة واحدة أو نسخة إعدادات كاملة.
                     </div>
                   </div>
                   <FileUp className="w-5 h-5 text-neutral-400" />
@@ -2300,7 +2330,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                   className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-dashed border-white/20 hover:border-white/50 bg-white/[0.02] hover:bg-white/[0.06] text-white font-dot text-xs tracking-widest uppercase transition-all cursor-pointer"
                 >
                   <Upload className="w-4 h-4 text-white" />
-                  <span>SELECT .JSON FILE TO IMPORT</span>
+                  <span>اختر ملف JSON للاستيراد</span>
                 </button>
               </div>
             </div>
@@ -2314,7 +2344,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                 }}
                 className="px-5 py-2 rounded-lg bg-white/[0.08] hover:bg-white/15 text-white font-dot text-xs uppercase tracking-wider cursor-pointer"
               >
-                CLOSE
+                إغلاق
               </button>
             </div>
           </div>

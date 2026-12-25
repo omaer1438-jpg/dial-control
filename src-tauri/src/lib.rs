@@ -6,7 +6,7 @@ use platform::{Platform, PlatformProvider};
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicUsize, Ordering};
 use std::sync::Arc;
 use tauri::{
-    menu::{Menu, MenuItem, PredefinedMenuItem},
+    menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem},
     tray::TrayIconBuilder,
     AppHandle, Emitter, Manager,
 };
@@ -17,6 +17,17 @@ static LAST_HUD_SHOWN_TIME: AtomicUsize = AtomicUsize::new(0);
 /// notch and the buttons keep their earbud meaning. Windows only for now: the other backends
 /// still treat a click in scroll mode as "exit".
 pub static REELS_MODE: AtomicBool = AtomicBool::new(false);
+/// `settings.reels_invert`: turning up goes to the previous video.
+pub static REELS_INVERT: AtomicBool = AtomicBool::new(false);
+
+/// Tray check item mirroring reels mode.
+struct ReelsMenuItem(CheckMenuItem<tauri::Wry>);
+
+fn sync_reels_menu(app: &AppHandle, on: bool) {
+    if let Some(item) = app.try_state::<ReelsMenuItem>() {
+        let _ = item.0.set_checked(on);
+    }
+}
 
 pub(crate) fn reels_active() -> bool {
     cfg!(target_os = "windows") && REELS_MODE.load(Ordering::SeqCst)
@@ -37,7 +48,9 @@ pub(crate) fn enter_reels_scroll(app: &AppHandle, state: &AppState) {
 }
 
 #[tauri::command]
-fn set_reels_mode(app: AppHandle, state: tauri::State<AppState>, enabled: bool) {
+fn set_reels_mode(app: AppHandle, state: tauri::State<AppState>, enabled: bool, invert: bool) {
+    REELS_INVERT.store(invert, Ordering::SeqCst);
+    sync_reels_menu(&app, enabled);
     if REELS_MODE.swap(enabled, Ordering::SeqCst) == enabled {
         return;
     }
@@ -182,8 +195,11 @@ pub fn send_os_notification(title: &str, body: &str) {
 }
 
 pub(crate) fn do_stop_scroll_mode(app: &AppHandle, state: &AppState) {
-    // An explicit exit (tray item, shortcut) also pauses reels mode until the setting is saved again.
-    REELS_MODE.store(false, Ordering::SeqCst);
+    // An explicit exit (tray item, shortcut) turns reels mode off; the HUD webview saves that.
+    if REELS_MODE.swap(false, Ordering::SeqCst) {
+        sync_reels_menu(app, false);
+        let _ = app.emit("reels:set", false);
+    }
     let orig_vol = state.locked_vol.load(Ordering::SeqCst);
     state.is_scroll_mode.store(false, Ordering::SeqCst);
     state.locked_vol.store(-1, Ordering::SeqCst);
@@ -199,7 +215,7 @@ pub(crate) fn do_stop_scroll_mode(app: &AppHandle, state: &AppState) {
     let _ = app.emit("hud:visibility", false);
     let _ = app.emit("scroll_mode:exit", ());
     scroll_indicator::set(app, false);
-    send_os_notification("Scroll Mode Exited", "Dial returned to standard mode");
+    send_os_notification("انتهى وضع التمرير", "رجع الدايل لوضعه العادي");
     println!("[HUD] Stopped scroll mode");
 }
 
@@ -222,8 +238,8 @@ fn close_hud_for_scroll(app: AppHandle, state: tauri::State<AppState>) {
     scroll_indicator::set(&app, true);
 
     send_os_notification(
-        "Scroll Mode Active",
-        "Rotate dial to scroll • Click dial or shortcut to exit",
+        "وضع التمرير شغّال",
+        "لفّ الدايل للتمرير • اضغط الدايل أو الاختصار للخروج",
     );
 
     println!("[HUD] Closed HUD window for scroll mode. Underlying application has full focus.");
@@ -826,15 +842,17 @@ pub fn run() {
             app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
             // Build Tray Menu (Explicit MenuItems with proper labels and separator)
-            let toggle_i = MenuItem::with_id(app, "toggle_hud", "Toggle Radial HUD", true, None::<&str>)?;
+            let toggle_i = MenuItem::with_id(app, "toggle_hud", "إظهار / إخفاء العجلة", true, None::<&str>)?;
+            let reels_i = CheckMenuItem::with_id(app, "reels_mode", "وضع الريلز", cfg!(target_os = "windows"), false, None::<&str>)?;
             let exit_scroll_i =
-                MenuItem::with_id(app, scroll_indicator::EXIT_MENU_ID, "Exit Scroll Mode", false, None::<&str>)?;
-            let settings_i = MenuItem::with_id(app, "open_settings", "Settings and Preferences", true, None::<&str>)?;
+                MenuItem::with_id(app, scroll_indicator::EXIT_MENU_ID, "إيقاف التمرير", false, None::<&str>)?;
+            let settings_i = MenuItem::with_id(app, "open_settings", "الإعدادات", true, None::<&str>)?;
             let sep = PredefinedMenuItem::separator(app)?;
-            let quit_i = MenuItem::with_id(app, "quit", "Quit Dial Control", true, None::<&str>)?;
+            let quit_i = MenuItem::with_id(app, "quit", "إغلاق البرنامج", true, None::<&str>)?;
 
-            let menu = Menu::with_items(app, &[&toggle_i, &exit_scroll_i, &settings_i, &sep, &quit_i])?;
+            let menu = Menu::with_items(app, &[&toggle_i, &reels_i, &exit_scroll_i, &settings_i, &sep, &quit_i])?;
             app.manage(scroll_indicator::ExitScrollItem(exit_scroll_i.clone()));
+            app.manage(ReelsMenuItem(reels_i.clone()));
 
             // Register default global activation shortcut (Super+Shift+D) for users without dial hardware
             use std::str::FromStr;
@@ -904,6 +922,10 @@ pub fn run() {
                     "toggle_hud" => {
                         let state: tauri::State<AppState> = app.state();
                         toggle_hud(app.clone(), state);
+                    }
+                    // The HUD webview owns the config: it saves the new value and calls set_reels_mode.
+                    "reels_mode" => {
+                        let _ = app.emit("reels:set", !REELS_MODE.load(Ordering::SeqCst));
                     }
                     scroll_indicator::EXIT_MENU_ID => {
                         let state: tauri::State<AppState> = app.state();

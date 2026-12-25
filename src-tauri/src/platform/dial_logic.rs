@@ -124,9 +124,10 @@ pub fn buttons_exit_scroll(is_scroll_mode: bool, reels_mode: bool) -> bool {
 }
 
 /// Reels mode: one wheel notch per detent (no acceleration, so a quick turn never skips
-/// several videos); turning up (volume up) goes to the next video, i.e. wheel down.
-pub fn reels_scroll_delta(direction: i32) -> i32 {
-    -direction.signum()
+/// several videos); turning up (volume up) goes to the next video, i.e. wheel down,
+/// unless the user reversed it.
+pub fn reels_scroll_delta(direction: i32, invert: bool) -> i32 {
+    if invert { direction.signum() } else { -direction.signum() }
 }
 
 /// Level the endpoint snaps back to after every reels detent, so the listening volume stays
@@ -379,8 +380,9 @@ mod tests {
         assert!(!buttons_exit_scroll(true, true));
         assert!(!buttons_exit_scroll(false, true));
         // Turning up (volume up, +1) is the next video: wheel down.
-        assert_eq!(reels_scroll_delta(1), -1);
-        assert_eq!(reels_scroll_delta(-1), 1);
+        assert_eq!(reels_scroll_delta(1, false), -1);
+        assert_eq!(reels_scroll_delta(-1, false), 1);
+        assert_eq!(reels_scroll_delta(1, true), 1);
         assert_eq!(reels_snap_level(40), 0.40);
         assert_eq!(reels_snap_level(0), 0.10);
         assert_eq!(reels_snap_level(100), 0.90);
