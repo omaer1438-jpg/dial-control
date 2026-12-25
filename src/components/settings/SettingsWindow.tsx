@@ -855,16 +855,16 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
   }
 
   return (
-    <div className="flex h-full w-full bg-[#07080A] text-white font-dot overflow-hidden select-none">
+    <div className="flex h-full w-full bg-[#000000] text-white font-dot overflow-hidden select-none">
       {/* ── Left Sidebar Navigation ────────────────────────────────────────── */}
-      <div className="w-72 shrink-0 flex flex-col justify-between border-r border-white/[0.08] bg-[#0C0D11] p-5 h-full">
+      <div className="w-72 shrink-0 flex flex-col justify-between border-r border-white/[0.08] bg-[#0A0A0A] p-5 h-full">
         <div>
           {/* App title in the dot-matrix face */}
           <div className="flex items-center gap-3 px-2 py-3 mb-6 border-b border-white/[0.06] pb-5">
             <img
               src={`${import.meta.env.BASE_URL}app-icon.png`}
               alt="Dial Control"
-              className="w-9 h-9 shrink-0 drop-shadow-md"
+              className="w-9 h-9 shrink-0"
               draggable={false}
             />
             <div>
@@ -880,40 +880,40 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
             <button
               type="button"
               onClick={() => setActiveTab("profiles")}
-              className={`flex items-center gap-3.5 px-4 py-3 rounded-xl text-xs transition-all cursor-pointer select-none whitespace-nowrap ${
+              className={`flex items-center gap-3.5 px-4 py-3 rounded-full text-xs transition-all cursor-pointer select-none whitespace-nowrap ${
                 activeTab === "profiles"
-                  ? "bg-white/[0.1] text-white border border-white/10 shadow-sm font-bold"
+                  ? "bg-white text-black font-bold"
                   : "text-neutral-400 hover:text-white hover:bg-white/[0.04]"
               }`}
             >
-              <Layers className="w-4 h-4 text-white shrink-0" />
+              <Layers className="w-4 h-4 shrink-0" />
               <span className="font-dot tracking-wider text-[11px] uppercase">PROFILES & DIALS</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab("appearance")}
-              className={`flex items-center gap-3.5 px-4 py-3 rounded-xl text-xs transition-all cursor-pointer select-none whitespace-nowrap ${
+              className={`flex items-center gap-3.5 px-4 py-3 rounded-full text-xs transition-all cursor-pointer select-none whitespace-nowrap ${
                 activeTab === "appearance"
-                  ? "bg-white/[0.1] text-white border border-white/10 shadow-sm font-bold"
+                  ? "bg-white text-black font-bold"
                   : "text-neutral-400 hover:text-white hover:bg-white/[0.04]"
               }`}
             >
-              <Palette className="w-4 h-4 text-white shrink-0" />
+              <Palette className="w-4 h-4 shrink-0" />
               <span className="font-dot tracking-wider text-[11px] uppercase">AESTHETICS</span>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab("shortcut")}
-              className={`flex items-center gap-3.5 px-4 py-3 rounded-xl text-xs transition-all cursor-pointer select-none whitespace-nowrap ${
+              className={`flex items-center gap-3.5 px-4 py-3 rounded-full text-xs transition-all cursor-pointer select-none whitespace-nowrap ${
                 activeTab === "shortcut"
-                  ? "bg-white/[0.1] text-white border border-white/10 shadow-sm font-bold"
+                  ? "bg-white text-black font-bold"
                   : "text-neutral-400 hover:text-white hover:bg-white/[0.04]"
               }`}
             >
-              <Keyboard className="w-4 h-4 text-white shrink-0" />
-              <span className="font-dot tracking-wider text-[11px] uppercase">SHORTCUT</span>
+              <Keyboard className="w-4 h-4 shrink-0" />
+              <span className="font-dot tracking-wider text-[11px] uppercase">DIAL & SHORTCUT</span>
             </button>
           </div>
         </div>
@@ -926,7 +926,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
           <button
             type="button"
             onClick={handleSave}
-            className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-white hover:bg-neutral-200 text-black text-xs font-bold transition-all shadow-md font-dot uppercase tracking-widest cursor-pointer"
+            className="flex items-center justify-center gap-2 w-full py-3 rounded-full bg-white hover:bg-neutral-200 text-black text-xs font-bold transition-all font-dot uppercase tracking-widest cursor-pointer"
           >
             {saveSuccess ? (
               <>
@@ -941,9 +941,9 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
       </div>
 
       {/* ── Main Content Area ──────────────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col bg-[#0A0B0E] overflow-hidden min-w-0">
+      <div className="flex-1 flex flex-col dot-grid overflow-hidden min-w-0">
         {/* Top Header */}
-        <div className="h-16 border-b border-white/[0.08] flex items-center justify-between px-8 bg-[#0C0D11]/80 backdrop-blur-md shrink-0">
+        <div className="h-16 border-b border-white/[0.08] flex items-center justify-between px-8 bg-black shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-2.5 h-2.5 rounded-full red-led mr-1 shrink-0" />
             <span className="font-dot text-xs text-neutral-400 uppercase tracking-widest shrink-0">
@@ -954,7 +954,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                 ? "WHEEL CONFIGURATION"
                 : activeTab === "appearance"
                 ? "DIAL GEOMETRY"
-                : "ACTIVATION SHORTCUT"}
+                : "DIAL & SHORTCUT"}
             </span>
           </div>
 
@@ -1017,7 +1017,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
 
           <div className="flex-1 flex overflow-x-auto overflow-y-hidden">
             {/* Column 1: Profiles List */}
-            <div className="w-64 shrink-0 border-r border-white/[0.08] p-4 flex flex-col gap-2 overflow-y-auto bg-[#0C0D11]/40">
+            <div className="w-64 shrink-0 border-r border-white/[0.08] p-4 flex flex-col gap-2 overflow-y-auto bg-[#0A0A0A]/40">
               <div className="flex items-center justify-between mb-2">
                 <div className="font-dot text-[10px] uppercase text-neutral-500 tracking-widest">
                   DIALS ({Object.keys(currentConfig.profiles).length})
@@ -1063,8 +1063,8 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                     }}
                     className={`group flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${
                       selectedProfileId === id
-                        ? "bg-white/[0.08] border-white/20 text-white shadow-sm"
-                        : "bg-[#101217]/60 border-white/[0.03] text-neutral-400 hover:text-white hover:bg-white/[0.04]"
+                        ? "bg-white/[0.08] border-white/20 text-white"
+                        : "bg-[#0A0A0A]/60 border-white/[0.03] text-neutral-400 hover:text-white hover:bg-white/[0.04]"
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
@@ -1151,7 +1151,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                     className={`flex items-center gap-3 p-2.5 rounded-lg border text-left transition-all ${
                       selectedActionIndex === idx
                         ? "bg-white/[0.1] border-white/20 text-white"
-                        : "bg-[#101217]/40 border-white/[0.04] text-neutral-400 hover:text-white"
+                        : "bg-[#0A0A0A]/40 border-white/[0.04] text-neutral-400 hover:text-white"
                     }`}
                   >
                     <div className="p-1.5 rounded bg-white/[0.05] text-white">
@@ -1199,7 +1199,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                         type="text"
                         value={activeProfile.name}
                         onChange={(e) => handleUpdateProfileMeta({ name: e.target.value })}
-                        className="w-full px-3 py-2 rounded-lg bg-[#111317] border border-white/10 text-xs text-white focus:outline-none focus:border-white font-dot uppercase tracking-wider"
+                        className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-white/10 text-xs text-white focus:outline-none focus:border-white font-dot uppercase tracking-wider"
                       />
                     </div>
 
@@ -1216,7 +1216,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                           })
                         }
                         placeholder="*chrome*, *spotify*, *code*"
-                        className="w-full px-3 py-2 rounded-lg bg-[#111317] border border-white/10 text-xs text-white focus:outline-none focus:border-white font-dot tracking-wider"
+                        className="w-full px-3 py-2 rounded-lg bg-[#111111] border border-white/10 text-xs text-white focus:outline-none focus:border-white font-dot tracking-wider"
                       />
                     </div>
                   </div>
@@ -1238,7 +1238,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                         type="text"
                         value={selectedAction.label}
                         onChange={(e) => handleUpdateAction({ label: e.target.value.toUpperCase() })}
-                        className="w-full px-3.5 py-2 rounded-lg bg-[#111317] border border-white/10 text-xs text-white focus:outline-none focus:border-white font-dot tracking-wider uppercase"
+                        className="w-full px-3.5 py-2 rounded-lg bg-[#111111] border border-white/10 text-xs text-white focus:outline-none focus:border-white font-dot tracking-wider uppercase"
                       />
                     </div>
 
@@ -1254,7 +1254,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                         <select
                           value={selectedAction.icon}
                           onChange={(e) => handleUpdateAction({ icon: e.target.value })}
-                          className="flex-1 px-3.5 py-2 rounded-lg bg-[#111317] border border-white/10 text-xs text-white focus:outline-none focus:border-white font-dot uppercase tracking-wider"
+                          className="flex-1 px-3.5 py-2 rounded-lg bg-[#111111] border border-white/10 text-xs text-white focus:outline-none focus:border-white font-dot uppercase tracking-wider"
                         >
                           {availableIcons.map((ic) => (
                             <option key={ic} value={ic}>
@@ -1312,7 +1312,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                           }
                           handleUpdateAction(updates);
                         }}
-                        className="w-full px-3.5 py-2 rounded-lg bg-[#111317] border border-white/10 text-xs text-white focus:outline-none focus:border-white font-dot uppercase tracking-wider"
+                        className="w-full px-3.5 py-2 rounded-lg bg-[#111111] border border-white/10 text-xs text-white focus:outline-none focus:border-white font-dot uppercase tracking-wider"
                       >
                         {onAndroid ? (
                           <>
@@ -1359,7 +1359,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                               label: val === "scroll" ? "SCROLL" : val === "brightness" ? "BRIGHTNESS" : "VOLUME",
                             });
                           }}
-                          className="w-full px-3.5 py-2 rounded-lg bg-[#111317] border border-white/10 text-xs text-white focus:outline-none focus:border-white font-dot uppercase tracking-wider"
+                          className="w-full px-3.5 py-2 rounded-lg bg-[#111111] border border-white/10 text-xs text-white focus:outline-none focus:border-white font-dot uppercase tracking-wider"
                         >
                           <option value="scroll">SCROLL WHEEL EMULATION</option>
                           <option value="volume">VOLUME GAUGE</option>
@@ -1380,7 +1380,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                             const def = ANDROID_SYSTEM_ACTIONS.find((a) => a.action === e.target.value);
                             if (def) handleUpdateAction({ action: def.action, icon: def.icon, label: def.label });
                           }}
-                          className="w-full px-3.5 py-2 rounded-lg bg-[#111317] border border-white/10 text-xs text-white focus:outline-none focus:border-white font-dot uppercase tracking-wider"
+                          className="w-full px-3.5 py-2 rounded-lg bg-[#111111] border border-white/10 text-xs text-white focus:outline-none focus:border-white font-dot uppercase tracking-wider"
                         >
                           {ANDROID_SYSTEM_ACTIONS.map((a) => (
                             <option key={a.action} value={a.action}>
@@ -1410,7 +1410,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                                 : "PLAY / PAUSE";
                             handleUpdateAction({ action: act, icon, label });
                           }}
-                          className="w-full px-3.5 py-2 rounded-lg bg-[#111317] border border-white/10 text-xs text-white focus:outline-none focus:border-white font-dot uppercase tracking-wider"
+                          className="w-full px-3.5 py-2 rounded-lg bg-[#111111] border border-white/10 text-xs text-white focus:outline-none focus:border-white font-dot uppercase tracking-wider"
                         >
                           <option value="playpause">PLAY / PAUSE</option>
                           <option value="next">NEXT TRACK</option>
@@ -1435,7 +1435,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                                 e.target.value.toUpperCase(),
                             })
                           }
-                          className="w-full px-3.5 py-2 rounded-lg bg-[#111317] border border-white/10 text-xs text-white focus:outline-none focus:border-white font-dot uppercase tracking-wider"
+                          className="w-full px-3.5 py-2 rounded-lg bg-[#111111] border border-white/10 text-xs text-white focus:outline-none focus:border-white font-dot uppercase tracking-wider"
                         >
                           {getOrderedProfileIds(currentConfig).map((id) => (
                             <option key={id} value={id}>
@@ -1466,7 +1466,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                                   {stagedSliceCombo.split("+").map((keyPart, i) => (
                                     <React.Fragment key={i}>
                                       {i > 0 && <span className="text-red-400 font-dot text-xs">+</span>}
-                                      <div className="px-2.5 py-1 rounded bg-red-500/20 border border-red-500/60 text-red-100 font-dot text-xs tracking-widest shadow-sm">
+                                      <div className="px-2.5 py-1 rounded bg-red-500/20 border border-red-500/60 text-red-100 font-dot text-xs tracking-widest">
                                         {keyPart.toUpperCase()}
                                       </div>
                                     </React.Fragment>
@@ -1492,14 +1492,14 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                             </div>
                           </div>
                         ) : (
-                          <div className="flex flex-col gap-2.5 p-3 rounded-xl bg-[#111317] border border-white/10">
+                          <div className="flex flex-col gap-2.5 p-3 rounded-xl bg-[#111111] border border-white/10">
                             <div className="flex items-center justify-between gap-2 flex-wrap">
                               <div className="flex items-center gap-1.5 flex-wrap min-h-[32px]">
                                 {selectedAction.keys && selectedAction.keys.length > 0 ? (
                                   selectedAction.keys.map((tok, i) => (
                                     <React.Fragment key={i}>
                                       {i > 0 && <span className="text-neutral-500 font-dot text-xs">+</span>}
-                                      <div className="px-2.5 py-1 rounded bg-[#181B22] border border-white/15 text-white font-dot text-xs tracking-wider shadow-sm">
+                                      <div className="px-2.5 py-1 rounded bg-[#1A1A1A] border border-white/15 text-white font-dot text-xs tracking-wider">
                                         {formatTokenForDisplay(tok)}
                                       </div>
                                     </React.Fragment>
@@ -1519,7 +1519,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                                     setStagedSliceCombo("");
                                     stagedSliceComboRef.current = "";
                                   }}
-                                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-200 text-black font-dot text-[10px] font-bold tracking-wider uppercase transition-all cursor-pointer shadow-sm"
+                                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-200 text-black font-dot text-[10px] font-bold tracking-wider uppercase transition-all cursor-pointer"
                                 >
                                   <Keyboard className="w-3.5 h-3.5 text-black" />
                                   <span>RECORD</span>
@@ -1550,7 +1550,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                                 value={rawTokensInput}
                                 onChange={(e) => handleRawTokensChange(e.target.value)}
                                 placeholder="KEY_LEFTCTRL, KEY_C or Ctrl+C"
-                                className="w-full px-3 py-1.5 rounded-lg bg-[#0E1015] border border-white/10 text-xs text-neutral-200 font-dot tracking-wider focus:outline-none focus:border-white focus:text-white uppercase transition-all"
+                                className="w-full px-3 py-1.5 rounded-lg bg-[#0A0A0A] border border-white/10 text-xs text-neutral-200 font-dot tracking-wider focus:outline-none focus:border-white focus:text-white uppercase transition-all"
                               />
                             </div>
                           </div>
@@ -1569,7 +1569,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                           value={selectedAction.cmd || ""}
                           onChange={(e) => handleUpdateAction({ cmd: e.target.value })}
                           placeholder="notify-send 'Hello' || echo done"
-                          className="w-full px-3.5 py-2 rounded-lg bg-[#111317] border border-white/10 text-xs text-white font-dot focus:outline-none focus:border-white tracking-wider"
+                          className="w-full px-3.5 py-2 rounded-lg bg-[#111111] border border-white/10 text-xs text-white font-dot focus:outline-none focus:border-white tracking-wider"
                         />
                         <span className="font-dot text-[9px] text-neutral-500 uppercase tracking-wider">
                           Runs with sh -c on Linux / macOS and cmd /c on Windows, from your home folder
@@ -1609,7 +1609,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                           onChange={(e) => handleUpdateAction({ text: e.target.value })}
                           rows={4}
                           placeholder="Email signature, code snippet, canned reply..."
-                          className="w-full px-3.5 py-2 rounded-lg bg-[#111317] border border-white/10 text-xs text-white font-dot focus:outline-none focus:border-white tracking-wider resize-y"
+                          className="w-full px-3.5 py-2 rounded-lg bg-[#111111] border border-white/10 text-xs text-white font-dot focus:outline-none focus:border-white tracking-wider resize-y"
                         />
                         <TestRunButton action={selectedAction} />
                       </div>
@@ -1644,13 +1644,13 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
 
         {/* Tab 2: Aesthetics */}
         <div className={`flex-1 overflow-y-auto p-8 max-w-2xl flex flex-col gap-8 ${activeTab === "appearance" ? "" : "hidden"}`}>
-          <div className="p-7 rounded-2xl bg-[#0C0E14] border border-white/10 flex flex-col gap-4 shadow-sm">
+          <div className="p-7 rounded-2xl bg-[#0A0A0A] border border-white/10 flex flex-col gap-4">
             <div className="font-dot text-xs uppercase text-neutral-400 tracking-widest">
               ACCENT ILLUMINATION
             </div>
             <div className="grid grid-cols-3 gap-3.5">
               {[
-                { id: "signal_red", name: "Signal Red", color: "#E2201F" },
+                { id: "signal_red", name: "Signal Red", color: "#D71921" },
                 { id: "amber", name: "Amber", color: "#FF5500" },
                 { id: "stealth", name: "Pure Titanium", color: "#FFFFFF" },
               ].map((th) => (
@@ -1668,12 +1668,12 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                   }
                   className={`flex items-center gap-3 p-3.5 rounded-xl border text-xs font-dot uppercase tracking-wider transition-all cursor-pointer ${
                     currentConfig.settings.theme === th.id
-                      ? "bg-white/10 border-white/30 text-white font-bold shadow-sm"
-                      : "bg-[#111317] border-white/5 text-neutral-400 hover:text-white"
+                      ? "bg-white/10 border-white/30 text-white font-bold"
+                      : "bg-[#111111] border-white/5 text-neutral-400 hover:text-white"
                   }`}
                 >
                   <div
-                    className="w-4 h-4 rounded-full shrink-0 shadow-sm"
+                    className="w-4 h-4 rounded-full shrink-0"
                     style={{ backgroundColor: th.color }}
                   />
                   <span className="truncate">{th.name.toUpperCase()}</span>
@@ -1682,7 +1682,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
             </div>
           </div>
 
-          <div className="p-7 rounded-2xl bg-[#0C0E14] border border-white/10 flex flex-col gap-4 shadow-sm">
+          <div className="p-7 rounded-2xl bg-[#0A0A0A] border border-white/10 flex flex-col gap-4">
             <div className="flex justify-between items-center font-dot text-xs text-neutral-400 uppercase tracking-wider">
               <span>Outer Bezel Radius</span>
               <span className="font-dot text-white px-2.5 py-1 rounded-md bg-white/[0.06] border border-white/10 tracking-widest text-xs">
@@ -1707,7 +1707,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
             />
           </div>
 
-          <div className="p-7 rounded-2xl bg-[#0C0E14] border border-white/10 flex flex-col gap-4 shadow-sm">
+          <div className="p-7 rounded-2xl bg-[#0A0A0A] border border-white/10 flex flex-col gap-4">
             <div className="flex justify-between items-center font-dot text-xs text-neutral-400 uppercase tracking-wider">
               <span>Donut Ring Width</span>
               <span className="font-dot text-white px-2.5 py-1 rounded-md bg-white/[0.06] border border-white/10 tracking-widest text-xs">
@@ -1733,12 +1733,12 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
           </div>
 
           {/* Live Preview Card */}
-          <div className="p-7 rounded-2xl bg-[#0C0E14] border border-white/10 flex flex-col gap-4 shadow-sm">
+          <div className="p-7 rounded-2xl bg-[#0A0A0A] border border-white/10 flex flex-col gap-4">
             <div className="flex items-center justify-between font-dot text-xs text-neutral-400 uppercase tracking-widest">
               <span>LIVE DIAL PREVIEW</span>
               <span className="text-[10px] text-neutral-500 font-dot tracking-wider">AESTHETIC SIMULATOR</span>
             </div>
-            <div className="w-full h-80 rounded-xl bg-[#07080B] border border-white/[0.06] flex items-center justify-center overflow-hidden relative">
+            <div className="w-full h-80 rounded-xl bg-[#000000] border border-white/[0.06] flex items-center justify-center overflow-hidden relative">
               <DonutRadialHUD
                 profile={activeProfile}
                 selectedIndex={0}
@@ -1755,8 +1755,40 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
 
         {/* Tab 3: Hardware & Activation Shortcut */}
         <div className={`flex-1 overflow-y-auto p-8 max-w-2xl flex flex-col gap-8 ${activeTab === "shortcut" ? "" : "hidden"}`}>
+          {/* Reels mode: turn = next / previous video without opening the wheel */}
+          <div className="p-7 rounded-2xl bg-[#0A0A0A] border border-white/10 flex items-center justify-between gap-6">
+            <div>
+              <div className="font-dot text-sm text-white uppercase tracking-widest">REELS MODE</div>
+              <div className="text-[11px] font-dot text-neutral-400 mt-2 uppercase tracking-wider leading-relaxed">
+                Turn the dial to move through Shorts, Reels and TikTok without opening the wheel: up = next video,
+                down = previous. Click = play / pause, double press = wheel. Volume stays where it was. Windows only.
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={!!currentConfig.settings.reels_mode}
+              aria-label="Reels mode"
+              onClick={() =>
+                setCurrentConfig({
+                  ...currentConfig,
+                  settings: { ...currentConfig.settings, reels_mode: !currentConfig.settings.reels_mode },
+                })
+              }
+              className={`relative w-12 h-7 shrink-0 rounded-full border transition-colors cursor-pointer ${
+                currentConfig.settings.reels_mode ? "bg-cmf-red border-cmf-red" : "bg-white/10 border-white/20"
+              }`}
+            >
+              <span
+                className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all ${
+                  currentConfig.settings.reels_mode ? "left-6" : "left-0.5"
+                }`}
+              />
+            </button>
+          </div>
+
           {/* Global Shortcut Card */}
-          <div className="p-7 rounded-2xl bg-[#0C0E14] border border-white/10 flex flex-col gap-6 shadow-sm">
+          <div className="p-7 rounded-2xl bg-[#0A0A0A] border border-white/10 flex flex-col gap-6">
             <div>
               <div className="font-dot text-sm text-white uppercase tracking-widest flex items-center justify-between">
                 <span>GLOBAL ACTIVATION SHORTCUT</span>
@@ -1773,7 +1805,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
 
             {/* Interactive Recording Area */}
             {isRecording ? (
-              <div className="p-6 rounded-2xl bg-[#140E10] border-2 border-red-500/70 flex flex-col gap-5 shadow-lg">
+              <div className="p-6 rounded-2xl bg-[#140E10] border-2 border-red-500/70 flex flex-col gap-5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="relative flex items-center justify-center">
@@ -1795,7 +1827,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                           setStagedCombo("");
                           stagedComboRef.current = "";
                         }}
-                        className="px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-200 text-black font-dot text-[11px] tracking-wider uppercase font-bold cursor-pointer shadow-sm"
+                        className="px-3 py-1.5 rounded-lg bg-white hover:bg-neutral-200 text-black font-dot text-[11px] tracking-wider uppercase font-bold cursor-pointer"
                       >
                         SAVE
                       </button>
@@ -1815,13 +1847,13 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 min-h-[58px] p-3.5 rounded-xl bg-[#08090C] border border-white/10 flex-wrap">
+                <div className="flex items-center gap-2.5 min-h-[58px] p-3.5 rounded-xl bg-[#000000] border border-white/10 flex-wrap">
                   {stagedCombo ? (
                     <>
                       {stagedCombo.split("+").map((keyPart, i) => (
                         <React.Fragment key={i}>
                           {i > 0 && <span className="text-red-400 font-dot text-sm">+</span>}
-                          <div className="px-4 py-2 rounded-lg bg-red-500/20 border border-red-500/60 text-red-100 font-dot text-sm tracking-widest shadow-md">
+                          <div className="px-4 py-2 rounded-lg bg-red-500/20 border border-red-500/60 text-red-100 font-dot text-sm tracking-widest">
                             {keyPart.toUpperCase()}
                           </div>
                         </React.Fragment>
@@ -1847,14 +1879,14 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col gap-5 p-5 rounded-2xl bg-[#08090C] border border-white/10">
+              <div className="flex flex-col gap-5 p-5 rounded-2xl bg-[#000000] border border-white/10">
                 <div className="flex items-center justify-between flex-wrap gap-4">
                   <div className="flex items-center gap-2.5 flex-wrap">
                     {shortcutText ? (
                       shortcutText.split("+").map((keyPart, i) => (
                         <React.Fragment key={i}>
                           {i > 0 && <span className="text-neutral-500 font-dot text-sm">+</span>}
-                          <div className="px-4 py-2 rounded-xl bg-[#14171F] border border-white/20 text-white font-dot text-sm tracking-widest shadow-inner">
+                          <div className="px-4 py-2 rounded-xl bg-[#111111] border border-white/20 text-white font-dot text-sm tracking-widest shadow-inner">
                             {keyPart.toUpperCase()}
                           </div>
                         </React.Fragment>
@@ -1875,7 +1907,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                         setStagedCombo("");
                         stagedComboRef.current = "";
                       }}
-                      className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-neutral-200 text-black font-dot text-xs tracking-wider uppercase transition-all font-bold cursor-pointer shadow-md"
+                      className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-neutral-200 text-black font-dot text-xs tracking-wider uppercase transition-all font-bold cursor-pointer"
                     >
                       <Keyboard className="w-4 h-4 text-black" />
                       <span>RECORD SHORTCUT</span>
@@ -1902,7 +1934,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                     value={shortcutText}
                     onChange={(e) => handleSaveShortcut(e.target.value)}
                     placeholder="e.g. Super+Shift+D, Alt+F4, Ctrl+Space"
-                    className="flex-1 px-3.5 py-1.5 rounded-lg bg-[#111317] border border-white/10 text-xs text-white font-dot uppercase tracking-wider focus:outline-none focus:border-white"
+                    className="flex-1 px-3.5 py-1.5 rounded-lg bg-[#111111] border border-white/10 text-xs text-white font-dot uppercase tracking-wider focus:outline-none focus:border-white"
                   />
                 </div>
               </div>
@@ -1927,7 +1959,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                     onClick={() => handleSaveShortcut(p.val)}
                     className={`px-3.5 py-2 rounded-xl border text-[11px] font-dot tracking-wider uppercase transition-all cursor-pointer ${
                       shortcutText === p.val
-                        ? "bg-white/[0.15] border-white/40 text-white font-bold shadow-sm"
+                        ? "bg-white/[0.15] border-white/40 text-white font-bold"
                         : "bg-white/[0.03] border-white/5 text-neutral-400 hover:text-white hover:bg-white/[0.08]"
                     }`}
                   >
@@ -1943,7 +1975,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
       {/* ── Modal: Create New Custom Dial ──────────────────────────────────── */}
       {isNewDialOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg bg-[#0E1015] border border-white/20 rounded-2xl p-6 shadow-2xl flex flex-col gap-5">
+          <div className="w-full max-w-lg bg-[#0A0A0A] border border-white/20 rounded-2xl p-6 flex flex-col gap-5">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div className="font-dot text-sm text-white tracking-widest uppercase">
                 CREATE CUSTOM DIAL MENU
@@ -1966,7 +1998,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                   value={newDialName}
                   onChange={(e) => setNewDialName(e.target.value)}
                   placeholder="e.g. Discord, Blender, Spotify"
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#14161D] border border-white/10 text-xs text-white font-dot tracking-wider focus:outline-none focus:border-white uppercase"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#111111] border border-white/10 text-xs text-white font-dot tracking-wider focus:outline-none focus:border-white uppercase"
                 />
               </div>
 
@@ -1981,7 +2013,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                   <select
                     value={newDialIcon}
                     onChange={(e) => setNewDialIcon(e.target.value)}
-                    className="flex-1 px-3.5 py-2.5 rounded-lg bg-[#14161D] border border-white/10 text-xs text-white font-dot uppercase tracking-wider focus:outline-none focus:border-white"
+                    className="flex-1 px-3.5 py-2.5 rounded-lg bg-[#111111] border border-white/10 text-xs text-white font-dot uppercase tracking-wider focus:outline-none focus:border-white"
                   >
                     {availableIcons.map((ic) => (
                       <option key={ic} value={ic}>
@@ -2001,7 +2033,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                   value={newDialPatterns}
                   onChange={(e) => setNewDialPatterns(e.target.value)}
                   placeholder="*discord*, *blender*, *figma*"
-                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#14161D] border border-white/10 text-xs text-white font-dot tracking-wider focus:outline-none focus:border-white"
+                  className="w-full px-3.5 py-2.5 rounded-lg bg-[#111111] border border-white/10 text-xs text-white font-dot tracking-wider focus:outline-none focus:border-white"
                 />
               </div>
 
@@ -2010,7 +2042,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                 <label className="font-dot text-[11px] text-neutral-400 mb-2 block uppercase tracking-wider">
                   Import Slices From Other Dials (Optional)
                 </label>
-                <div className="max-h-40 overflow-y-auto rounded-lg bg-[#14161D] border border-white/10 p-2 flex flex-col gap-1.5">
+                <div className="max-h-40 overflow-y-auto rounded-lg bg-[#111111] border border-white/10 p-2 flex flex-col gap-1.5">
                   {allExistingActions.map(({ action: act, sourceName }) => {
                     const isChecked = selectedImportActions.includes(act.id);
                     return (
@@ -2069,7 +2101,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
       {/* ── Modal: Import Action Drawer ────────────────────────────────────── */}
       {isImportActionOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="w-full max-w-md bg-[#0E1015] border border-white/20 rounded-2xl p-6 shadow-2xl flex flex-col gap-4">
+          <div className="w-full max-w-md bg-[#0A0A0A] border border-white/20 rounded-2xl p-6 flex flex-col gap-4">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div className="font-dot text-sm text-white tracking-widest uppercase">
                 ADD SLICE FROM ANOTHER DIAL
@@ -2082,7 +2114,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
               </button>
             </div>
 
-            <div className="max-h-64 overflow-y-auto rounded-lg bg-[#14161D] border border-white/10 p-2 flex flex-col gap-1.5">
+            <div className="max-h-64 overflow-y-auto rounded-lg bg-[#111111] border border-white/10 p-2 flex flex-col gap-1.5">
               {allExistingActions.map(({ action: act, sourceName }) => (
                 <button
                   key={act.id}
@@ -2132,7 +2164,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
       {/* ── Modal: Share & Backup (Import / Export) ────────────────────────── */}
       {isShareModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg bg-[#0E1015] border border-white/20 rounded-2xl p-6 shadow-2xl flex flex-col gap-5">
+          <div className="w-full max-w-lg bg-[#0A0A0A] border border-white/20 rounded-2xl p-6 flex flex-col gap-5">
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div className="flex items-center gap-2.5">
                 <Share2 className="w-4 h-4 text-white" />
@@ -2188,7 +2220,7 @@ export const SettingsWindow: React.FC<SettingsWindowProps> = ({
                   <select
                     id="export-dial-select"
                     defaultValue={selectedProfileId}
-                    className="flex-1 px-3 py-2 rounded-lg bg-[#14161D] border border-white/10 text-xs text-white font-dot uppercase tracking-wider focus:outline-none focus:border-white"
+                    className="flex-1 px-3 py-2 rounded-lg bg-[#111111] border border-white/10 text-xs text-white font-dot uppercase tracking-wider focus:outline-none focus:border-white"
                   >
                     {getOrderedProfileIds(currentConfig).map((id) => (
                       <option key={id} value={id}>

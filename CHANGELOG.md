@@ -5,9 +5,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
 ## [Unreleased]
 
 ### Added
+- Reels mode (Windows, *Dial & Shortcut* tab): with the wheel closed every dial turn scrolls one notch (up = next video, down = previous) for Shorts, Reels and TikTok, the volume snaps back after each detent so loudness never changes, click = play/pause and double press = wheel. The tray's *Exit Scroll Mode* pauses it until the setting is saved again.
 - Scroll mode accelerates when the dial is spun fast (1 to 5 wheel notches per tick by the gap between ticks; a slow turn or a direction change is one notch).
 
 ### Changed
+- Monochrome restyle: neutral pure-black surfaces, a dot-grid backdrop, a dot-matrix bezel on the wheel, flat red (#D71921) with no glows or drop shadows, white pill for the active tab and the save button.
 - macOS is labelled early access (beta); README asks for issues and test reports on every platform. Removed the left-edge progress line from the website.
 - README opens with a how-it-works flowchart (CMF Buds Pro 2 case dial, interception, wheel, action) in place of the website screenshot.
 - Website navbar has a GitHub icon link beside Download (opens in a new tab).

@@ -141,6 +141,12 @@ export function App() {
     }
   }, [isTauri, config.settings?.activation_shortcut]);
 
+  useEffect(() => {
+    if (isTauri && !isAndroidApp()) {
+      invoke("set_reels_mode", { enabled: !!config.settings?.reels_mode }).catch(console.error);
+    }
+  }, [isTauri, config.settings?.reels_mode]);
+
   // Keep references for event listener callbacks without stale closures
   const stateRef = useRef({
     currentMode,
@@ -613,7 +619,7 @@ export function App() {
     <div className="relative w-screen h-screen overflow-hidden bg-transparent select-none">
       {/* ── Top Industrial Toolbar (shown only in browser preview mode) ─── */}
       {!isTauri && (
-        <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 p-1.5 rounded-full bg-[#0E1014]/90 backdrop-blur-xl border border-white/10 shadow-2xl">
+        <div className="fixed top-3 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 p-1.5 rounded-full bg-[#0A0A0A]/90 backdrop-blur-xl border border-white/10 shadow-2xl">
           <button
             onClick={() => setView("hud")}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all text-xs font-mono uppercase tracking-wider ${
@@ -641,7 +647,7 @@ export function App() {
 
           {view === "hud" && (
             <div className="flex items-center gap-2 pl-2 border-l border-white/10">
-              <div className="flex items-center gap-1.5 bg-[#14161C] px-2.5 py-1 rounded-full border border-white/10">
+              <div className="flex items-center gap-1.5 bg-[#111111] px-2.5 py-1 rounded-full border border-white/10">
                 <Layers className="w-3 h-3 text-neutral-400" />
                 <select
                   value={activeProfileId}
@@ -656,7 +662,7 @@ export function App() {
                     const p = config.profiles[id];
                     if (!p) return null;
                     return (
-                      <option key={id} value={id} className="bg-[#0E1014] text-white">
+                      <option key={id} value={id} className="bg-[#0A0A0A] text-white">
                         {p.name}
                       </option>
                     );

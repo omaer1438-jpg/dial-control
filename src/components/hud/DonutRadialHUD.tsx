@@ -47,30 +47,23 @@ export const DonutRadialHUD: React.FC<DonutRadialHUDProps> = ({
   // Accent palettes
   const accentColor =
     theme === "signal_red"
-      ? "#E2201F"
+      ? "#D71921"
       : theme === "stealth"
       ? "#FFFFFF"
       : "#FF5500";
 
-  const glowColor =
-    theme === "signal_red"
-      ? "rgba(226, 32, 31, 0.35)"
-      : theme === "stealth"
-      ? "rgba(255, 255, 255, 0.2)"
-      : "rgba(255, 85, 0, 0.35)";
-
   // Minimal mechanical tick marks around outer rim
-  const tickCount = 36;
+  const tickCount = 60;
   const ticks = Array.from({ length: tickCount }).map((_, i) => {
     const angle = (2 * Math.PI * i) / tickCount - Math.PI / 2;
     const r1 = rOuter + 8;
-    const r2 = rOuter + (i % 3 === 0 ? 14 : 11);
+    const r2 = rOuter + 12;
     return {
       x1: cx + r1 * Math.cos(angle),
       y1: cy + r1 * Math.sin(angle),
       x2: cx + r2 * Math.cos(angle),
       y2: cy + r2 * Math.sin(angle),
-      isMajor: i % 3 === 0,
+      isMajor: i % 5 === 0,
     };
   });
 
@@ -91,9 +84,7 @@ export const DonutRadialHUD: React.FC<DonutRadialHUDProps> = ({
       {/* Ambient Dark Obsidian Backing */}
       <div
         className="absolute inset-4 rounded-full pointer-events-none transition-all duration-300"
-        style={{
-          boxShadow: `0 0 50px ${glowColor}, inset 0 0 40px rgba(0,0,0,0.85)`,
-        }}
+        style={{ background: "#000000", border: "1px solid rgba(255, 255, 255, 0.08)" }}
       />
 
             {/* SVG Layer for Slices, Bezel Ticks, and Gauge */}
@@ -103,24 +94,15 @@ export const DonutRadialHUD: React.FC<DonutRadialHUDProps> = ({
               viewBox={`0 0 ${size} ${size}`}
               className="absolute inset-0 overflow-visible"
             >
-              <defs>
-                <filter id="hud-glow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feGaussianBlur stdDeviation="5" result="blur" />
-                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                </filter>
-              </defs>
-
               {/* ── Outer Bezel Ticks ────────────────────────────────────── */}
-              <g className="opacity-30">
+              <g>
                 {ticks.map((t, i) => (
-                  <line
+                  <circle
                     key={i}
-                    x1={t.x1}
-                    y1={t.y1}
-                    x2={t.x2}
-                    y2={t.y2}
-                    stroke={t.isMajor ? "#FFFFFF" : "rgba(255, 255, 255, 0.4)"}
-                    strokeWidth={t.isMajor ? 1.5 : 1}
+                    cx={t.x2}
+                    cy={t.y2}
+                    r={t.isMajor ? 1.8 : 1.1}
+                    fill={t.isMajor ? "#FFFFFF" : "rgba(255, 255, 255, 0.35)"}
                   />
                 ))}
               </g>
@@ -160,10 +142,9 @@ export const DonutRadialHUD: React.FC<DonutRadialHUDProps> = ({
                         {/* Wedge Polygon */}
                         <path
                           d={geom.path}
-                          fill={isSelected ? accentColor : "#15161A"}
-                          stroke={isSelected ? "#FFFFFF" : "rgba(255, 255, 255, 0.08)"}
-                          strokeWidth={isSelected ? 1.5 : 1}
-                          filter={isSelected ? "url(#hud-glow)" : undefined}
+                          fill={isSelected ? accentColor : "#0D0D0D"}
+                          stroke={isSelected ? accentColor : "rgba(255, 255, 255, 0.1)"}
+                          strokeWidth={1}
                           className="transition-colors duration-150"
                         />
 
@@ -197,7 +178,7 @@ export const DonutRadialHUD: React.FC<DonutRadialHUDProps> = ({
                     cy={cy}
                     r={(rInner + rOuter) / 2}
                     fill="none"
-                    stroke="#16181F"
+                    stroke="#111111"
                     strokeWidth={rOuter - rInner}
                   />
                   <circle
@@ -206,10 +187,9 @@ export const DonutRadialHUD: React.FC<DonutRadialHUDProps> = ({
                     r={(rInner + rOuter) / 2}
                     fill="none"
                     stroke={accentColor}
-                    strokeWidth={3}
-                    strokeDasharray="12 12"
-                    filter="url(#hud-glow)"
-                    opacity={0.85}
+                    strokeWidth={5}
+                    strokeLinecap="round"
+                    strokeDasharray="0.1 14"
                   />
                 </g>
               ) : (
@@ -221,7 +201,7 @@ export const DonutRadialHUD: React.FC<DonutRadialHUDProps> = ({
                     cy={cy}
                     r={(rInner + rOuter) / 2}
                     fill="none"
-                    stroke="#16181F"
+                    stroke="#111111"
                     strokeWidth={rOuter - rInner}
                   />
 
@@ -245,7 +225,6 @@ export const DonutRadialHUD: React.FC<DonutRadialHUDProps> = ({
                         animate={{ strokeDashoffset }}
                         transition={{ type: "spring", stiffness: 350, damping: 28 }}
                         transform={`rotate(-90 ${cx} ${cy})`}
-                        filter="url(#hud-glow)"
                       />
                     );
                   })()}
@@ -260,7 +239,7 @@ export const DonutRadialHUD: React.FC<DonutRadialHUDProps> = ({
                   onDismiss?.();
                 }
               }}
-              className="relative z-10 flex flex-col items-center justify-center rounded-full bg-[#121316] border border-white/10 shadow-2xl cursor-pointer"
+              className="relative z-10 flex flex-col items-center justify-center rounded-full bg-black border border-white/15 cursor-pointer"
               style={{
                 width: rInner * 2 - 14,
                 height: rInner * 2 - 14,
@@ -275,9 +254,6 @@ export const DonutRadialHUD: React.FC<DonutRadialHUDProps> = ({
                     animate={{ scale: 1, y: 0, opacity: 1 }}
                     transition={{ type: "spring", stiffness: 500, damping: 24 }}
                     className="p-3.5 rounded-full bg-white/[0.06] border border-white/10 text-white flex items-center justify-center"
-                    style={{
-                      boxShadow: `0 0 20px ${glowColor}`,
-                    }}
                   >
                     {getActionIcon(activeAction?.icon || "disc", 30, "text-white", 2.0)}
                   </motion.div>
@@ -299,9 +275,6 @@ export const DonutRadialHUD: React.FC<DonutRadialHUDProps> = ({
                     initial={{ scale: 0.8, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     className="p-3 rounded-full bg-white/[0.08] border border-white/10 text-white flex items-center justify-center mb-1.5"
-                    style={{
-                      boxShadow: `0 0 25px ${glowColor}`,
-                    }}
                   >
                     {getActionIcon("scroll", 26, "text-white", 2.0)}
                   </motion.div>

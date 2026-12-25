@@ -6,7 +6,7 @@ import { describeStep, MACRO_STEP_KINDS, MAX_WAIT_MS, moveItem, newStep, parseKe
 
 const LABEL = "font-dot text-[11px] text-neutral-400 mb-1.5 block uppercase tracking-wider";
 const INPUT =
-  "w-full px-3.5 py-2 rounded-lg bg-[#111317] border border-white/10 text-xs text-white font-dot focus:outline-none focus:border-white tracking-wider";
+  "w-full px-3.5 py-2 rounded-lg bg-[#111111] border border-white/10 text-xs text-white font-dot focus:outline-none focus:border-white tracking-wider";
 const SMALL_BTN =
   "px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-neutral-300 font-dot text-[10px] tracking-wider uppercase transition-all cursor-pointer disabled:opacity-30 disabled:cursor-default";
 
@@ -64,7 +64,7 @@ export const LaunchTargetPicker: React.FC<{ value: string; onChange: (target: st
       </div>
       {chosen && <span className="font-dot text-[10px] text-neutral-500 tracking-wider uppercase">→ {chosen.name}</span>}
       {open && (
-        <div className="flex flex-col rounded-xl bg-[#0E1015] border border-white/10 overflow-hidden">
+        <div className="flex flex-col rounded-xl bg-[#0A0A0A] border border-white/10 overflow-hidden">
           <div className="flex items-center gap-2 px-3 py-2 border-b border-white/5">
             <Search className="w-3.5 h-3.5 text-neutral-500" />
             <input
@@ -247,7 +247,7 @@ export const MacroEditor: React.FC<{
         const kindLabel = MACRO_STEP_KINDS.find((k) => k.kind === step.kind)?.short ?? step.kind;
         const isOpen = expanded === i || recordingStep === i;
         return (
-          <div key={i} className={`rounded-xl border ${isOpen ? "border-white/25 bg-[#111317]" : "border-white/10 bg-[#0E1015]"}`}>
+          <div key={i} className={`rounded-xl border ${isOpen ? "border-white/25 bg-[#111111]" : "border-white/10 bg-[#0A0A0A]"}`}>
             <div className="flex items-center gap-2 px-3 py-2">
               <span className="w-5 h-5 shrink-0 rounded-full bg-white/[0.08] flex items-center justify-center font-dot text-[10px] text-neutral-300">
                 {i + 1}

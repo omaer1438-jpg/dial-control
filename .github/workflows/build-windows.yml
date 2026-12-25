@@ -31,6 +31,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install
 
+      - name: Frontend build
+        run: pnpm run build
+
+      - name: Rust unit tests (dial logic, keymaps, profile matching)
+        run: cargo test --manifest-path src-tauri/Cargo.toml --lib
+
       - name: Build Tauri Windows bundles (.exe setup & .msi)
         run: npx @tauri-apps/cli build
 

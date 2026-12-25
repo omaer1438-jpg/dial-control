@@ -1,6 +1,7 @@
 use crate::platform::dial_logic::{
-    classify_click, classify_floating_change, classify_multi_press, consumer_click_edge, now_millis,
-    ClickAction, FloatingAction, GestureAction, MultiPress, CLICK_DEBOUNCE_MS, FLOAT_RECENTER_LEVEL,
+    buttons_exit_scroll, classify_click, classify_floating_change, classify_multi_press,
+    consumer_click_edge, now_millis, reels_scroll_delta, reels_snap_level, ClickAction, FloatingAction,
+    GestureAction, MultiPress, CLICK_DEBOUNCE_MS, FLOAT_RECENTER_LEVEL,
 };
 use crate::platform::traits::{DialBackend, PlatformProvider};
 use crate::platform::windows::ffi::*;
@@ -77,6 +78,30 @@ pub fn init_hud_rotation(curr_vol: i32) {
     LAST_AUDIO_NOTIFY_TIME.store(now, Ordering::SeqCst);
 }
 
+/// Reels scrolling starts from the user's own volume (kept off the ends for headroom) and
+/// snaps back to it after every detent, see `callback_on_notify`.
+pub fn init_reels_rotation(curr_vol: i32) {
+    let target = reels_snap_level(curr_vol);
+    let target_pct = (target * 100.0).round() as i32;
+    if target_pct != curr_vol {
+        let _ = crate::platform::windows::audio::set_hardware_volume_with_context(
+            target_pct,
+            &DIAL_CONTROL_EVENT_CONTEXT,
+        );
+    }
+    let now = now_millis() as usize;
+    set_last_set_level(target);
+    LAST_SET_TIME.store(now, Ordering::SeqCst);
+    ECHO_ARMED.store(true, Ordering::SeqCst);
+    set_last_audio_level(target);
+    LAST_AUDIO_NOTIFY_TIME.store(now, Ordering::SeqCst);
+}
+
+/// Scroll mode as the buttons see it: in reels mode they keep their earbud meaning.
+fn buttons_scroll_flag() -> bool {
+    buttons_exit_scroll(read_flag(&IS_SCROLL_MODE_REF), crate::reels_active())
+}
+
 #[derive(Clone, serde::Serialize)]
 struct RotatePayload {
     direction: i32,
@@ -123,7 +148,7 @@ fn handle_dial_click(source: &str) {
         last as u64,
         CLICK_DEBOUNCE_MS,
         read_flag(&IS_HUD_OPEN_REF),
-        read_flag(&IS_SCROLL_MODE_REF),
+        buttons_scroll_flag(),
     );
     if action == ClickAction::Debounced {
         crate::platform::diag::log(&format!("click from {source} debounced"));
@@ -175,7 +200,7 @@ fn handle_multi_press(gesture: MultiPress, source: &str) {
         last as u64,
         CLICK_DEBOUNCE_MS,
         read_flag(&IS_HUD_OPEN_REF),
-        read_flag(&IS_SCROLL_MODE_REF),
+        buttons_scroll_flag(),
     );
     crate::platform::diag::log(&format!("{gesture:?} press from {source}: {action:?}"));
     if action == GestureAction::Debounced
@@ -283,7 +308,7 @@ unsafe extern "system" fn low_level_keyboard_proc(
             VK_MEDIA_NEXT_TRACK | VK_MEDIA_PREV_TRACK => {
                 // A physical keyboard key keeps its normal meaning while the HUD is closed.
                 let injected = kbd.flags & LLKHF_INJECTED != 0;
-                if !injected && !is_hud_open && !is_scroll_mode {
+                if !injected && !is_hud_open && !buttons_exit_scroll(is_scroll_mode, crate::reels_active()) {
                     return CallNextHookEx(hhook, n_code, w_param, l_param);
                 }
                 // Earbud double press (Next) opens the HUD, triple press (Previous) goes back a
@@ -304,7 +329,11 @@ unsafe extern "system" fn low_level_keyboard_proc(
                     let dir = if vk == VK_VOLUME_UP { 1 } else { -1 };
 
                     if is_scroll_mode {
-                        let scroll_delta = crate::platform::dial_logic::accelerated_scroll_delta(dir);
+                        let scroll_delta = if crate::reels_active() {
+                            reels_scroll_delta(dir)
+                        } else {
+                            crate::platform::dial_logic::accelerated_scroll_delta(dir)
+                        };
                         println!("[Windows Dial] Keyboard Scroll Mode -> dir: {}, delta: {}", dir, scroll_delta);
                         with_app(move |app| {
                             let state: tauri::State<AppState> = app.state();
@@ -695,24 +724,37 @@ unsafe extern "system" fn callback_on_notify(
         dir
     );
 
-    // Headroom safety: near 0% or 100%, recenter to 50% (never in volume mode).
-    if recenter {
+    // Reels: snap back to the user's volume after every detent so scrolling never changes
+    // loudness. Otherwise, near 0% or 100%, recenter to 50% for headroom (never in volume mode).
+    let reels = is_scroll_mode && !is_hud_open && crate::reels_active();
+    let snap = if reels {
+        Some(reels_snap_level(locked_val))
+    } else if recenter {
         println!("[Windows Dial] Volume near boundary ({:.1}%) -> Recentering to 50% for headroom", new_vol * 100.0);
+        Some(FLOAT_RECENTER_LEVEL)
+    } else {
+        None
+    };
+    if let Some(level) = snap {
         let _ = crate::platform::windows::audio::set_hardware_volume_with_context(
-            50,
+            (level * 100.0).round() as i32,
             &DIAL_CONTROL_EVENT_CONTEXT,
         );
-        set_last_set_level(FLOAT_RECENTER_LEVEL);
+        set_last_set_level(level);
         LAST_SET_TIME.store(now, Ordering::SeqCst);
         ECHO_ARMED.store(true, Ordering::SeqCst);
-        set_last_audio_level(FLOAT_RECENTER_LEVEL);
+        set_last_audio_level(level);
     }
 
     with_app(move |app| {
         let state: tauri::State<AppState> = app.state();
 
         if is_scroll_mode {
-            let scroll_delta = crate::platform::dial_logic::accelerated_scroll_delta(dir);
+            let scroll_delta = if reels {
+                reels_scroll_delta(dir)
+            } else {
+                crate::platform::dial_logic::accelerated_scroll_delta(dir)
+            };
             state.platform.input().emit_scroll(scroll_delta);
             let _ = app.emit("scroll:tick", serde_json::json!({ "direction": dir }));
         } else if is_hud_open {

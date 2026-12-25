@@ -36,13 +36,17 @@ body {
   }
 }
 
-/* Pure Obsidian Surface with Micro-Separators */
+/* Flat black surface with a hairline border (no blur, no shadow) */
 .chassis {
-  background: rgba(10, 11, 14, 0.88);
-  backdrop-filter: blur(32px) saturate(180%);
-  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  background: #000000;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Dot-matrix grid behind content areas */
+.dot-grid {
+  background-color: #000000;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 0);
+  background-size: 16px 16px;
 }
 
 /* Tactile Industrial Knurling Texture */
@@ -55,7 +59,6 @@ body {
 /* Red LED Indicator */
 .red-led {
   background: #D71921;
-  box-shadow: 0 0 10px #D71921, 0 0 20px rgba(215, 25, 33, 0.5);
 }
 
 /* Custom minimal scrollbar */

@@ -117,6 +117,28 @@ pub fn classify_click(
     }
 }
 
+/// Reels mode keeps scroll mode on while the HUD is closed, so the dial buttons keep their
+/// earbud meaning (click = play/pause, double press = wheel) instead of exiting scroll.
+pub fn buttons_exit_scroll(is_scroll_mode: bool, reels_mode: bool) -> bool {
+    is_scroll_mode && !reels_mode
+}
+
+/// Reels mode: one wheel notch per detent (no acceleration, so a quick turn never skips
+/// several videos); turning up (volume up) goes to the next video, i.e. wheel down.
+pub fn reels_scroll_delta(direction: i32) -> i32 {
+    -direction.signum()
+}
+
+/// Level the endpoint snaps back to after every reels detent, so the listening volume stays
+/// put while scrolling. Kept off the ends so both turn directions still register.
+pub fn reels_snap_level(locked_pct: i32) -> f32 {
+    if locked_pct < 0 {
+        FLOAT_RECENTER_LEVEL
+    } else {
+        locked_pct.clamp(10, 90) as f32 / 100.0
+    }
+}
+
 /// Multi-press gestures. The earbuds decide the gesture themselves and send a single AVRCP
 /// Next (double press) or Previous (triple press) instead of several clicks.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -350,6 +372,20 @@ pub fn now_millis() -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reels_mode_keeps_buttons_and_steps_one_notch() {
+        assert!(buttons_exit_scroll(true, false));
+        assert!(!buttons_exit_scroll(true, true));
+        assert!(!buttons_exit_scroll(false, true));
+        // Turning up (volume up, +1) is the next video: wheel down.
+        assert_eq!(reels_scroll_delta(1), -1);
+        assert_eq!(reels_scroll_delta(-1), 1);
+        assert_eq!(reels_snap_level(40), 0.40);
+        assert_eq!(reels_snap_level(0), 0.10);
+        assert_eq!(reels_snap_level(100), 0.90);
+        assert_eq!(reels_snap_level(-1), FLOAT_RECENTER_LEVEL);
+    }
 
     #[test]
     fn headroom_lock_clamps_extremes() {

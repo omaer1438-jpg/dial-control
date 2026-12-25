@@ -16,11 +16,11 @@ export default {
           red: "#D71921",
         },
         obsidian: {
-          950: "#08090A",
-          900: "#0B0C0E",
-          850: "#101216",
-          800: "#14161B",
-          700: "#1E2129",
+          950: "#000000",
+          900: "#0A0A0A",
+          850: "#0F0F0F",
+          800: "#141414",
+          700: "#1F1F1F",
           border: "rgba(255, 255, 255, 0.08)",
           "border-bright": "rgba(255, 255, 255, 0.18)",
         }
@@ -30,9 +30,9 @@ export default {
         sans: ["'Inter'", "system-ui", "sans-serif"],
       },
       boxShadow: {
-        "cmf-glow": "0 0 24px rgba(255, 85, 0, 0.45)",
-        "cyan-glow": "0 0 24px rgba(0, 229, 255, 0.45)",
-        "hud-card": "0 12px 40px rgba(0, 0, 0, 0.65)",
+        "cmf-glow": "none",
+        "cyan-glow": "none",
+        "hud-card": "none",
       }
     },
   },

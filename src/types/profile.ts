@@ -59,6 +59,8 @@ export interface AppSettings {
   dial_radius: number;
   donut_thickness: number;
   activation_shortcut?: string;
+  /** Windows: with the wheel closed every dial turn scrolls one notch (Shorts / Reels feeds). */
+  reels_mode?: boolean;
 }
 
 export interface ProfilesConfig {

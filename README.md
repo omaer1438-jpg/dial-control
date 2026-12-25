@@ -57,6 +57,7 @@ Dial Control behaves like normal earbuds until you ask for more. **Double-press 
 - **Normal earbuds by default**: with the wheel closed, turn = volume, click = play/pause, triple press = previous track.
 - **Context-aware wheels**: the wheel switches profile for the foreground app (files, video, code editor, browser, design, system…). A **Home** slice opens a switcher for any profile.
 - **Scroll mode**: the dial becomes a mouse wheel for long pages, code and short-video feeds, with no focus loss. A red tray icon, a GNOME top-bar pill and a tone show that it is active.
+- **Reels mode** (Windows): turn the dial to move through Shorts, Reels and TikTok without opening the wheel (up = next video, down = previous); the volume stays put. Toggle it in Settings > *Dial & Shortcut*.
 - **Volume and brightness gauges**: live brightness on laptop panels (including OLED laptops via GNOME Mutter), external monitors (DDC/CI) and macOS displays.
 - **Stateful volume locking**: your listening volume stays untouched while you navigate the wheel and is restored when it closes.
 - **Custom slices and macros**: a slice can press a hotkey, open an app/file/URL, run a command, type text, or chain these with waits into a macro. A *Test run* button tries it after a 3 s countdown.

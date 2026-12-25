@@ -13,6 +13,42 @@ use tauri::{
 
 static LAST_HUD_SHOWN_TIME: AtomicUsize = AtomicUsize::new(0);
 
+/// Reels mode (`settings.reels_mode`): while the HUD is closed every dial turn scrolls one
+/// notch and the buttons keep their earbud meaning. Windows only for now: the other backends
+/// still treat a click in scroll mode as "exit".
+pub static REELS_MODE: AtomicBool = AtomicBool::new(false);
+
+pub(crate) fn reels_active() -> bool {
+    cfg!(target_os = "windows") && REELS_MODE.load(Ordering::SeqCst)
+}
+
+/// Puts the dial back into reels scrolling once the HUD is closed.
+pub(crate) fn enter_reels_scroll(app: &AppHandle, state: &AppState) {
+    if !reels_active() || state.is_hud_open.load(Ordering::SeqCst) {
+        return;
+    }
+    let vol = capture_volume_lock(state);
+    #[cfg(target_os = "windows")]
+    crate::platform::windows::dial::init_reels_rotation(vol);
+    #[cfg(not(target_os = "windows"))]
+    let _ = vol;
+    state.is_scroll_mode.store(true, Ordering::SeqCst);
+    scroll_indicator::set(app, true);
+}
+
+#[tauri::command]
+fn set_reels_mode(app: AppHandle, state: tauri::State<AppState>, enabled: bool) {
+    if REELS_MODE.swap(enabled, Ordering::SeqCst) == enabled {
+        return;
+    }
+    println!("[Reels] {}", if enabled { "on" } else { "off" });
+    if enabled {
+        enter_reels_scroll(&app, &state);
+    } else if state.is_scroll_mode.load(Ordering::SeqCst) && !state.is_hud_open.load(Ordering::SeqCst) {
+        do_stop_scroll_mode(&app, &state);
+    }
+}
+
 pub struct AppState {
     pub platform: Arc<Platform>,
     pub is_hud_open: Arc<AtomicBool>,
@@ -146,6 +182,8 @@ pub fn send_os_notification(title: &str, body: &str) {
 }
 
 pub(crate) fn do_stop_scroll_mode(app: &AppHandle, state: &AppState) {
+    // An explicit exit (tray item, shortcut) also pauses reels mode until the setting is saved again.
+    REELS_MODE.store(false, Ordering::SeqCst);
     let orig_vol = state.locked_vol.load(Ordering::SeqCst);
     state.is_scroll_mode.store(false, Ordering::SeqCst);
     state.locked_vol.store(-1, Ordering::SeqCst);
@@ -197,6 +235,8 @@ pub(crate) fn do_show_hud(app: &AppHandle, state: &AppState) {
     let curr_vol = capture_volume_lock(state);
 
     state.is_hud_open.store(true, Ordering::SeqCst);
+    // Opened from reels scrolling: the wheel takes the dial until it closes again.
+    state.is_scroll_mode.store(false, Ordering::SeqCst);
 
     if !already_locked {
         #[cfg(target_os = "windows")]
@@ -297,7 +337,9 @@ pub(crate) fn do_hide_hud(app: &AppHandle, state: &AppState) {
     let orig_vol = state.locked_vol.load(Ordering::SeqCst);
     state.is_hud_open.store(false, Ordering::SeqCst);
     state.is_scroll_mode.store(false, Ordering::SeqCst);
-    scroll_indicator::set(app, false);
+    if !reels_active() {
+        scroll_indicator::set(app, false);
+    }
     state.locked_vol.store(-1, Ordering::SeqCst);
     return_focus_to_previous_app(app);
     if let Some(window) = app.get_webview_window("hud") {
@@ -313,6 +355,7 @@ pub(crate) fn do_hide_hud(app: &AppHandle, state: &AppState) {
 
     let _ = app.emit("hud:visibility", false);
     let _ = app.emit("scroll_mode:exit", ());
+    enter_reels_scroll(app, state);
 }
 
 #[tauri::command]
@@ -321,7 +364,7 @@ fn hide_hud(app: AppHandle, state: tauri::State<AppState>) {
 }
 
 fn toggle_hud(app: AppHandle, state: tauri::State<AppState>) {
-    if state.is_scroll_mode.load(Ordering::SeqCst) {
+    if state.is_scroll_mode.load(Ordering::SeqCst) && !reels_active() {
         do_stop_scroll_mode(&app, &state);
         return;
     }
@@ -899,6 +942,7 @@ pub fn run() {
             set_mode,
             stop_scroll_mode,
             close_hud_for_scroll,
+            set_reels_mode,
             register_activation_shortcut,
             set_recording_shortcut,
             load_config,
